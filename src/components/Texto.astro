@@ -1,6 +1,7 @@
 ---
 // Renderiza o corpo do texto (Portable Text da Sanity) com o visual da cultVERSE.
 import Moldura from './Moldura.astro'
+import {slugificar} from '../lib/conteudo'
 interface Props { blocos?: any[] }
 const blocos = Astro.props.blocos || []
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -12,7 +13,7 @@ function spans(b: any) {
       if (m === 'strong') t = `<strong>${t}</strong>`
       else if (m === 'em') t = `<em>${t}</em>`
       else if (defs[m]?._type === 'link') t = `<a href="${esc(defs[m].href || '#')}">${t}</a>`
-      else if (defs[m]?._type === 'linkInterno') t = `<a href="/conteudos/${esc(defs[m].slug || '')}">${t}</a>`
+      else if (defs[m]?._type === 'linkInterno') t = `<a href="/conteudos/${esc(defs[m].slug || slugificar(defs[m].tituloRef || ''))}">${t}</a>`
     }
     return t
   }).join('')

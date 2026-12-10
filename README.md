@@ -76,6 +76,13 @@ Sem configuração, os formulários respondem "ok" e só registram no log (modo 
 
 cultverse → Settings → Domains & Routes → Add → Custom domain → `cultverse.com.br`. Depois, atualize `SITE_URL` e adicione o domínio nas origens CORS da Sanity.
 
+## O painel
+
+- **Conteúdos:** "Novo ensaio", "Nova nota", "Novo ensaio visual" e "Novo vídeo" já abrem o formulário certo. É uma página só; datas, endereço, SEO e relacionados ficam em "Mais opções".
+- **Página inicial:** título, palavra em destaque, texto de apoio, imagem da abertura, os 4 cards de "Novas perspectivas", apresentação e foto da Anna e perguntas frequentes. Campo vazio = o site usa o texto padrão (`src/data/home.ts`).
+- **Destaques do acervo:** os 3 conteúdos do carrossel de /conteudos.
+- O painel está em português e com as cores da cultVERSE.
+
 ## Pendências de conteúdo
 
 Os textos entre colchetes aparecem no site com contorno tracejado:

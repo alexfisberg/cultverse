@@ -2,10 +2,12 @@ import {conteudo} from './conteudo'
 import {palavraChave, personagem} from './taxonomias'
 import {imagemComAlt, video, galeria, citacaoDestacada, corpo} from './objects/blocos'
 import {acervoDestaques} from './acervoDestaques'
+import {paginaInicial} from './paginaInicial'
 
 export const schemaTypes = [
   conteudo,
-  acervoDestaques, // documento único (ver sanity.config.ts)
+  paginaInicial, // documento único
+  acervoDestaques, // documento único
   palavraChave,
   personagem,
   imagemComAlt,

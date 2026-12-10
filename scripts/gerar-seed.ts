@@ -3,6 +3,7 @@
 import {writeFileSync, mkdirSync, copyFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {conteudos, palavras, personagens, fixados} from '../src/data/reserva'
+import {homePadrao} from '../src/data/home'
 
 const raiz = resolve(import.meta.dirname, '..')
 mkdirSync(resolve(raiz, 'seed/images'), {recursive: true})
@@ -29,6 +30,20 @@ for (const c of conteudos) {
     dataPublicacao: new Date(c.data).toISOString(),
   })
 }
+// Página inicial já preenchida com os textos atuais, para a Anna só editar
+const porSlug = new Map(conteudos.map((c) => [c.slug, c.id]))
+docs.push({
+  _id: 'paginaInicial', _type: 'paginaInicial',
+  titulo: homePadrao.titulo, destaque: homePadrao.destaque, apoio: homePadrao.apoio,
+  imagem: imagem(homePadrao.imagem), legendaImagem: homePadrao.legendaImagem,
+  temas: homePadrao.temas.map((t, i) => ({
+    _key: 't' + i, _type: 'tema', rotulo: t.rotulo, titulo: t.titulo, resumo: t.resumo, emDesenvolvimento: !!t.emDesenvolvimento,
+    ...(t.imagem && {imagem: imagem(t.imagem)}),
+    ...(t.slug && porSlug.has(t.slug) && {conteudo: {_type: 'reference', _ref: porSlug.get(t.slug)}}),
+  })),
+  fotoAnna: imagem(homePadrao.fotoAnna),
+  perguntas: homePadrao.perguntas.map((p, i) => ({_key: 'p' + i, _type: 'perguntaFrequente', ...p})),
+})
 docs.push({_id: 'acervoDestaques', _type: 'acervoDestaques', fixados: fixados.map((id, i) => ref(id, i))})
 writeFileSync(resolve(raiz, 'seed/seed.ndjson'), docs.map((d) => JSON.stringify(d)).join('\n') + '\n')
 console.log(docs.length, 'documentos em seed/seed.ndjson')

@@ -4,6 +4,7 @@
 import {createClient} from '@sanity/client'
 import {createImageUrlBuilder} from '@sanity/image-url'
 import * as reserva from '../data/reserva'
+import {homePadrao, type Home} from '../data/home'
 
 export type Eixo = 'arquetipos' | 'mitos-ciclos' | 'psique-sombra'
 export type Formato = 'ensaio' | 'nota' | 'visual' | 'video'
@@ -20,7 +21,7 @@ export interface Conteudo {
 export const EIXO: Record<Eixo, string> = {arquetipos: 'Arquétipos', 'mitos-ciclos': 'Mitos & Símbolos', 'psique-sombra': 'Psique & Sombra'}
 export const FORMATO: Record<Formato, string> = {ensaio: 'Ensaio', nota: 'Nota', visual: 'Ensaio visual', video: 'Vídeo'}
 
-const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID || '9l6j8whf'
+const projectId = import.meta.env?.PUBLIC_SANITY_PROJECT_ID || '9l6j8whf'
 const client = createClient({projectId, dataset: 'production', apiVersion: '2026-11-01', useCdn: false})
 const builder = createImageUrlBuilder(client)
 
@@ -34,6 +35,11 @@ function minutos(corpo: any[] = []) {
   return Math.max(1, Math.round(palavras / 200))
 }
 
+const termos = (l: any[] = []) => (l || []).filter((t) => t?.nome).map((t) => ({...t, slug: t.slug || slugificar(t.nome)}))
+
+export const slugificar = (t = '') =>
+  t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80)
+
 function normalizar(d: any): Conteudo {
   const corpo = (d.corpo || []).map((b: any) => {
     if (b._type === 'imagemComAlt') return {...b, imagem: imagem(b, 1400)}
@@ -41,23 +47,23 @@ function normalizar(d: any): Conteudo {
     return b
   })
   return {
-    id: d._id, slug: d.slug, formato: d.formato, titulo: d.titulo, resumo: d.resumo, eixo: d.eixo,
+    id: d._id, slug: d.slug || slugificar(d.titulo), formato: d.formato, titulo: d.titulo, resumo: d.resumo, eixo: d.eixo,
     capa: imagem(d.capa), videoCapa: d.videoCapa, video: d.video,
     galeria: d.galeria?.imagens?.map((i: any) => imagem(i, 900)),
-    palavras: d.palavras || [], personagens: d.personagens || [], data: d.dataPublicacao,
+    palavras: termos(d.palavras), personagens: termos(d.personagens), data: d.dataPublicacao,
     corpo, perguntaFinal: d.perguntaFinal, proximoPasso: d.proximoPasso || 'questionario',
     destaqueHome: d.destaqueHome, instagram: d.instagram || [], relacionadosIds: d.relacionadosIds || [], minutos: minutos(d.corpo),
   }
 }
 
-const PUBLICADO = `_type == "conteudo" && defined(slug.current) && dataPublicacao <= now()`
+const PUBLICADO = `_type == "conteudo" && defined(titulo) && dataPublicacao <= now() && !(_id in path("drafts.**"))`
 const CAMPOS = `_id, formato, titulo, "slug": slug.current, resumo, eixo, capa, "videoCapa": videoCapa.asset->url, video,
-  galeria, dataPublicacao, corpo[]{..., markDefs[]{..., _type == "linkInterno" => {"slug": ref->slug.current}}}, perguntaFinal, proximoPasso, destaqueHome, instagram,
+  galeria, dataPublicacao, corpo[]{..., markDefs[]{..., _type == "linkInterno" => {"slug": ref->slug.current, "tituloRef": ref->titulo}}}, perguntaFinal, proximoPasso, destaqueHome, instagram,
   "relacionadosIds": relacionados[]._ref,
   "palavras": palavrasChave[]->{nome, "slug": slug.current},
   "personagens": personagens[]->{nome, "slug": slug.current, simboliza}`
 
-let cache: Promise<{conteudos: Conteudo[]; palavras: Termo[]; personagens: Termo[]; fixados: string[]; fonte: 'sanity' | 'reserva'}> | null = null
+let cache: Promise<{conteudos: Conteudo[]; palavras: Termo[]; personagens: Termo[]; fixados: string[]; home: Home; fonte: 'sanity' | 'reserva'}> | null = null
 
 export function acervo() {
   if (!cache) cache = carregar()
@@ -68,18 +74,40 @@ async function carregar() {
   try {
     const r = await client.fetch(`{
       "conteudos": *[${PUBLICADO}] | order(dataPublicacao desc){ ${CAMPOS} },
-      "palavras": *[_type == "palavraChave" && defined(slug.current)] | order(nome asc){nome, "slug": slug.current, descricao},
-      "personagens": *[_type == "personagem" && defined(slug.current)] | order(nome asc){nome, "slug": slug.current, simboliza, resumo, tradicao},
-      "fixados": *[_id == "acervoDestaques"][0].fixados[]._ref
+      "palavras": *[_type == "palavraChave" && defined(nome)] | order(nome asc){nome, "slug": slug.current, descricao},
+      "personagens": *[_type == "personagem" && defined(nome)] | order(nome asc){nome, "slug": slug.current, simboliza, resumo, tradicao},
+      "fixados": *[_id == "acervoDestaques"][0].fixados[]._ref,
+      "home": *[_id == "paginaInicial"][0]{..., "temas": temas[]{..., "slug": conteudo->slug.current, "tituloConteudo": conteudo->titulo}}
     }`)
     if (r?.conteudos?.length) {
-      return {conteudos: r.conteudos.map(normalizar), palavras: r.palavras || [], personagens: r.personagens || [], fixados: r.fixados || [], fonte: 'sanity' as const}
+      return {conteudos: r.conteudos.map(normalizar), palavras: termos(r.palavras), personagens: termos(r.personagens), fixados: r.fixados || [], home: montarHome(r.home), fonte: 'sanity' as const}
     }
     console.warn('[cultVERSE] Sanity sem conteúdo publicado: usando o conteúdo de reserva.')
   } catch (e: any) {
     console.warn('[cultVERSE] Sanity indisponível (' + (e?.message || e) + '): usando o conteúdo de reserva.')
   }
-  return {conteudos: reserva.conteudos, palavras: reserva.palavras, personagens: reserva.personagens, fixados: reserva.fixados, fonte: 'reserva' as const}
+  return {conteudos: reserva.conteudos, palavras: reserva.palavras, personagens: reserva.personagens, fixados: reserva.fixados, home: homePadrao, fonte: 'reserva' as const}
+}
+
+// Página inicial: cada campo vazio no painel usa o texto padrão (src/data/home.ts)
+export function montarHome(h: any): Home {
+  if (!h) return homePadrao
+  const ou = <T,>(v: T | undefined | null | '', p: T): T => (v === undefined || v === null || v === '' ? p : v)
+  const temas = (h.temas || []).filter((t: any) => t?.titulo).map((t: any) => ({
+    rotulo: t.rotulo || '', titulo: t.titulo, resumo: t.resumo || '', emDesenvolvimento: !!t.emDesenvolvimento,
+    slug: t.slug || (t.tituloConteudo ? slugificar(t.tituloConteudo) : undefined), imagem: imagem(t.imagem, 900),
+  }))
+  return {
+    titulo: ou(h.titulo, homePadrao.titulo),
+    destaque: h.titulo ? (h.destaque || '') : ou(h.destaque, homePadrao.destaque),
+    apoio: ou(h.apoio, homePadrao.apoio),
+    imagem: imagem(h.imagem, 1000) || homePadrao.imagem,
+    legendaImagem: ou(h.legendaImagem, homePadrao.legendaImagem),
+    temas: temas.length ? temas : homePadrao.temas,
+    apresentacao: ou(h.apresentacao, homePadrao.apresentacao),
+    fotoAnna: imagem(h.fotoAnna, 900) || homePadrao.fotoAnna,
+    perguntas: (h.perguntas || []).filter((p: any) => p?.pergunta).length ? h.perguntas.filter((p: any) => p?.pergunta) : homePadrao.perguntas,
+  }
 }
 
 export async function destaques() {

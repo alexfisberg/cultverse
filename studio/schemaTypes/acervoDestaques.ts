@@ -2,15 +2,17 @@
 // Vazio = o site mostra os 3 conteúdos mais recentes. Com itens fixados, eles vêm primeiro
 // e os mais recentes completam até 3.
 import {defineField, defineType} from 'sanity'
+import {StarIcon} from '@sanity/icons/Star'
 
 export const acervoDestaques = defineType({
   name: 'acervoDestaques',
   title: 'Destaques do acervo',
   type: 'document',
+  icon: StarIcon,
   fields: [
     defineField({
       name: 'fixados',
-      title: 'Conteúdos fixados no carrossel',
+      title: 'Conteúdos no carrossel do acervo',
       description:
         'Escolha até 3, na ordem em que devem aparecer. Se ficar vazio, entram os 3 mais recentes.',
       type: 'array',

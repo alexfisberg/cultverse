@@ -7,16 +7,17 @@ export const imagemComAlt = defineType({
   title: 'Imagem',
   type: 'image',
   options: {hotspot: true}, // a Anna escolhe o ponto de foco do recorte
+  fieldsets: [{name: 'extra', title: 'Legenda e crédito (opcional)', options: {collapsible: true, collapsed: true}}],
   fields: [
     defineField({
       name: 'alt',
       title: 'Texto alternativo',
-      description: 'Descreva a imagem para quem não pode vê-la.',
+      description: 'Descreva a imagem em uma frase, para quem não pode vê-la.',
       type: 'string',
-      validation: (r) => r.required(),
+      validation: (r) => r.required().error('Descreva a imagem em uma frase.'),
     }),
-    defineField({name: 'legenda', title: 'Legenda', type: 'string'}),
-    defineField({name: 'credito', title: 'Crédito', type: 'string'}),
+    defineField({name: 'legenda', title: 'Legenda', type: 'string', fieldset: 'extra'}),
+    defineField({name: 'credito', title: 'Crédito', type: 'string', fieldset: 'extra'}),
   ],
 })
 
