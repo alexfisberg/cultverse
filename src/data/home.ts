@@ -5,7 +5,7 @@ export const homePadrao = {
   destaque: 'você',
   apoio: 'Há histórias que nos ajudam a entender a nossa.\nAo explorar mitos e símbolos, podemos reconhecer padrões nas escolhas, dar nome às emoções e perceber o que antes passava despercebido.\nUm convite para acolher nossas contradições e descobrir novas possibilidades diante do que vivemos.',
   imagem: {
-  url: '/img/abertura-cultverse.jpg',
+  url: '/img/abertura-cultverse.jpeg',
   alt: 'Colagem simbólica com figura feminina de cabelos dourados, lua vermelha, rosa dos ventos e paisagem oriental'
 },
   legendaImagem: 'o símbolo não dá uma resposta pronta.',
