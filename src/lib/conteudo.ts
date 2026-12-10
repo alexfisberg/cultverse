@@ -17,7 +17,7 @@ export interface Conteudo {
   instagram?: string[]; relacionadosIds?: string[]; minutos?: number
 }
 
-export const EIXO: Record<Eixo, string> = {arquetipos: 'Arquétipos', 'mitos-ciclos': 'Mitos & Ciclos', 'psique-sombra': 'Psique & Sombra'}
+export const EIXO: Record<Eixo, string> = {arquetipos: 'Arquétipos', 'mitos-ciclos': 'Mitos & Símbolos', 'psique-sombra': 'Psique & Sombra'}
 export const FORMATO: Record<Formato, string> = {ensaio: 'Ensaio', nota: 'Nota', visual: 'Ensaio visual', video: 'Vídeo'}
 
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID || '9l6j8whf'

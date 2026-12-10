@@ -11,7 +11,7 @@ const FORMATOS = [
 
 const EIXOS = [
   {title: 'Arquétipos', value: 'arquetipos'},
-  {title: 'Mitos & Ciclos', value: 'mitos-ciclos'},
+  {title: 'Mitos & Símbolos', value: 'mitos-ciclos'},
   {title: 'Psique & Sombra', value: 'psique-sombra'},
 ]
 

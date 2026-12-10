@@ -3,20 +3,29 @@ import Base from '../layouts/Base.astro'
 import Moldura from '../components/Moldura.astro'
 import Botao from '../components/Botao.astro'
 import Fio from '../components/Fio.astro'
-import Cartao from '../components/Cartao.astro'
 import FormInscricao from '../components/FormInscricao.astro'
 import {acervo} from '../lib/conteudo'
 import {whatsapp, INSTAGRAM} from '../lib/icones'
 
 const {conteudos} = await acervo()
-const comImagem = conteudos.filter((c) => c.formato !== 'nota')
-const destaquesHome = [...comImagem.filter((c) => c.destaqueHome), ...comImagem.filter((c) => !c.destaqueHome)].slice(0, 4)
-const molduras = ['portal', 'sol', 'estrelas', 'sol']
-const giros = [-1.4, 1.2, -0.8, 1.6]
+// Quatro temas da home, como no canvas aprovado. Cada um leva ao conteúdo correspondente do acervo.
+const porSlug = (slug: string) => conteudos.find((c) => c.slug === slug)
+const temasHome = [
+  {rotulo: 'Símbolos & Significados', slug: 'o-que-uma-chave-representa', img: '/img/p-chave.jpg', alt: 'Colagem do post sobre o simbolismo da chave',
+   titulo: 'O que uma chave representa além de abrir uma porta?', resumo: 'A chave como símbolo de acesso, descoberta e das decisões que acompanham novas possibilidades.'},
+  {rotulo: 'Mitos & Escolhas', slug: 'por-que-orfeu-olhou-para-tras', img: '/img/p-orfeu.jpg', alt: 'Orfeu e Eurídice, do post Amor & Perda', pendente: true,
+   titulo: 'Que histórias antigas continuam vivendo nas suas escolhas?', resumo: 'Mitos que ajudam a reconhecer conflitos, compreender motivações e refletir sobre os caminhos que você escolhe.'},
+  {rotulo: 'Psicologia & Vida Cotidiana', slug: 'ate-onde-somos-responsaveis-pelo-outro', img: '/img/p-cuidador.jpg', alt: 'Post Arquétipo Cuidador', pendente: true,
+   titulo: 'Quanto de você encontra espaço nas suas relações?', resumo: 'Reflexões sobre vínculos, limites e os papéis que assumimos para pertencer.'},
+  {rotulo: 'Arquétipos & Autoconhecimento', slug: 'quando-compreender-adia-a-experiencia', img: '/img/g-sabio.jpg', alt: 'Escultura de um sábio pensativo, do post Arquétipo O Sábio',
+   titulo: 'Quando a busca por compreender se torna uma forma de adiar a experiência?', resumo: 'O arquétipo do Sábio e a relação entre buscar conhecimento, tomar decisões e viver o que se aprende.'},
+].map((t) => ({...t, href: porSlug(t.slug) ? `/conteudos/${t.slug}` : '/conteudos'}))
+const molduras = ['portal', 'sol', 'carta', 'sol']
+const giros = [-1.4, 1.2, -1, 1.6]
 
 const temas = ['Jornadas & Mitos', 'Código Arcana', 'Autoconhecimento & Transformação', 'Psicologia & Vida Cotidiana', 'Interpretação Simbólica', 'Arquétipos & Inconsciente']
 const perguntas = [
-  {eixo: 'mitos-ciclos', rotulo: 'Eixo · Mitos & Ciclos', texto: 'Que histórias antigas continuam vivendo silenciosamente dentro das suas escolhas de hoje?', nota: 'Olhar para o mito pessoal permite distinguir o que é herança do que é caminho próprio.'},
+  {eixo: 'mitos-ciclos', rotulo: 'Eixo · Mitos & Símbolos', texto: 'Que histórias antigas continuam vivendo silenciosamente dentro das suas escolhas de hoje?', nota: 'Olhar para o mito pessoal permite distinguir o que é herança do que é caminho próprio.'},
   {eixo: 'psique-sombra', rotulo: 'Eixo · Psique & Sombra', texto: 'O que um símbolo consegue dizer quando as suas palavras habituais ainda não dão conta?', nota: 'Imagens, sonhos e incômodos sutis costumam ser cartas enviadas pelo inconsciente.'},
   {eixo: 'arquetipos', rotulo: 'Eixo · Arquétipos', texto: 'O que move suas escolhas sem que você perceba?', nota: 'Observe o que se repete nas suas decisões: quais desejos, receios e necessidades costumam orientar você?'},
 ]
@@ -37,13 +46,13 @@ const posts = [
 <Base atual="/">
   <section class="wrap abertura">
     <div class="pilha" style="gap: 28px">
-      <h1>Mitos e símbolos para compreender o que você vive.</h1>
-      <p class="pendente" style="max-width: 520px">[Texto de apoio a definir pela Anna. Apresenta a cultVERSE como casa de conteúdos sobre mitologia, símbolos e arquétipos, ligados ao autoconhecimento e à vida cotidiana.]</p>
+      <h1>Mitos e símbolos para compreender o que <em class="destaque-h1">você</em> vive.</h1>
+      <p style="max-width: 560px; font-size: 18px; line-height: 1.6">Há histórias que nos ajudam a entender a nossa.<br />Ao explorar mitos e símbolos, podemos reconhecer padrões nas escolhas, dar nome às emoções e perceber o que antes passava despercebido.<br />Um convite para acolher nossas contradições e descobrir novas possibilidades diante do que vivemos.</p>
       <div class="acoes"><Botao href="/conteudos">Explorar conteúdos</Botao><Fio href="/por-onde-comecar">Por onde começar?</Fio></div>
     </div>
     <div style="display: flex; justify-content: center; padding: 24px">
-      <Moldura tipo="carta" giro={-2.2} tag="figure" style="margin: 0; padding: 30px 30px 26px; max-width: 460px; width: 100%">
-        <img class="miolo" src="/img/colagem.jpg" alt="Colagem: perfil de mulher de olhos fechados, sol, lua, espelho oval, folhas vinho, coruja e labirinto dourado" width="438" height="486" />
+      <Moldura tipo="carta" giro={-1.6} tag="figure" style="margin: 0; padding: 30px 30px 26px; max-width: 460px; width: 100%">
+        <img class="miolo" src="/img/colagem.jpg" alt="Colagem: silhueta de mulher com cabelos de céu estrelado diante de um globo com um castelo, sob uma rosa dos ventos" width="600" height="610" />
         <figcaption class="legenda">o símbolo não dá uma resposta pronta.</figcaption>
       </Moldura>
     </div>
@@ -67,7 +76,7 @@ const posts = [
         <h3>Arquétipos &amp; Código Arcana</h3>
         <p style="font-size: 15px">Um percurso personalizado de autoconhecimento pela linguagem dos arquétipos, guiado pela estrutura do Código Arcana. Uma oportunidade para investigar padrões, reconhecer recursos pessoais e compreender as escolhas e os desafios do seu momento.</p>
         <ul><li>Encontros com duração e objetivos definidos</li><li>Mapeamento simbólico de capacidades, talentos, dificuldades e possibilidades de desenvolvimento</li><li>Abordagem reflexiva focada em consciência e tomada de decisão</li></ul>
-        <div class="links"><Fio href={whatsapp('Olá, Anna! Quero conhecer o percurso de arquétipos.')} externo>Conhecer o percurso</Fio><Fio href="/codigo-arcana">Imersão no Código Arcana <span class="selo">lista de espera</span></Fio></div>
+        <div class="links"><Fio href={whatsapp('Olá, Anna! Quero conhecer o percurso de arquétipos.')} externo>Conhecer o percurso</Fio><Fio href="/codigo-arcana">Acesso ao projeto e imersão no Código Arcana <span class="selo">lista de espera</span></Fio></div>
       </article>
       <article class="caminho">
         <h3>Mitos &amp; Simbolismo</h3>
@@ -92,15 +101,15 @@ const posts = [
     <div class="filtros" role="group" aria-label="Filtrar por eixo" id="filtro-eixo">
       <button class="pilula" data-eixo="todos" aria-pressed="true">Todos os eixos</button>
       <button class="pilula" data-eixo="arquetipos" aria-pressed="false">Arquétipos</button>
-      <button class="pilula" data-eixo="mitos-ciclos" aria-pressed="false">Mitos &amp; Ciclos</button>
+      <button class="pilula" data-eixo="mitos-ciclos" aria-pressed="false">Mitos &amp; Símbolos</button>
       <button class="pilula" data-eixo="psique-sombra" aria-pressed="false">Psique &amp; Sombra</button>
     </div>
     <div class="grade" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))">
       {perguntas.map((q) => (
-        <article class="pergunta" data-eixo={q.eixo}>
+        <Moldura tipo="lua" giro={-1} tag="article" class="pergunta" data-eixo={q.eixo}>
           <p class="rotulo vinho">{q.rotulo}</p><h3>{q.texto}</h3><p class="apoio" style="font-size: 15px">{q.nota}</p>
           <Fio href={`/conteudos?eixo=${q.eixo}`} class="sozinho">Aprofundar este tema</Fio>
-        </article>
+        </Moldura>
       ))}
     </div>
   </div></section>
@@ -114,7 +123,16 @@ const posts = [
       <Fio href="/conteudos" tinta>Ver todo o acervo</Fio>
     </div>
     <div class="grade" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 36px">
-      {destaquesHome.map((c, i) => <Cartao c={c} moldura={molduras[i]} giro={giros[i]} />)}
+      {temasHome.map((t, i) => (
+        <article class="tema-home">
+          <a href={t.href} aria-hidden="true" tabindex="-1" style="display: block"><Moldura tipo={molduras[i]} giro={giros[i]}><img class="miolo" src={t.img} alt={t.alt} style="aspect-ratio: 4 / 5" loading="lazy" /></Moldura></a>
+          <p class="rotulo vinho" style="margin-top: 8px">{t.rotulo}</p>
+          <h3><a href={t.href}>{t.titulo}</a></h3>
+          <p class="apoio" style="font-size: 15px">{t.resumo}</p>
+          {t.pendente && <p style="font-size: 12px; color: var(--gold)">[texto em desenvolvimento]</p>}
+          <Fio href={t.href}>Explorar reflexão</Fio>
+        </article>
+      ))}
     </div>
   </div></section>
 
@@ -132,15 +150,15 @@ const posts = [
 
   <section id="sobre" class="secao"><div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 64px; align-items: center">
     <div style="display: flex; justify-content: center; padding: 16px">
-      <Moldura tipo="carta" giro={1.8} style="padding: 30px; width: 100%; max-width: 400px">
+      <Moldura tipo="carta" giro={1.4} style="padding: 30px; width: 100%; max-width: 400px">
         <img class="miolo" src="/img/anna-beatriz.jpg" alt="Anna Beatriz, de óculos e cabelos grisalhos, segurando um livro aberto de mitologia" style="aspect-ratio: 4 / 5" loading="lazy" />
       </Moldura>
     </div>
     <div class="pilha" style="gap: 20px">
       <h2 class="titulo-secao">Anna Beatriz</h2>
-      <p style="font-size: 14px; color: var(--wine)">Psicoterapia junguiana · CRP [número]</p>
+      <p style="font-size: 14px; color: var(--wine)">Psicoterapia junguiana</p>
       <p class="pendente">[Apresentação da Anna e convite para a psicoterapia: texto a definir pela Anna.]</p>
-      <div class="acoes"><Botao href={whatsapp('Olá, Anna! Gostaria de saber mais sobre o atendimento.')} externo>Falar com Anna</Botao></div>
+      <div class="acoes"><Botao href={whatsapp('Olá, Anna! Gostaria de saber mais sobre o atendimento.')} externo>Falar com Anna</Botao><Fio href={whatsapp('Olá, Anna! Como funciona o atendimento?')} externo>Como funciona o atendimento</Fio></div>
     </div>
   </div></section>
 
@@ -221,4 +239,10 @@ const posts = [
 <style>
   .pergunta[hidden] { display: none; }
   .pergunta .fio { align-self: flex-start; }
+  .destaque-h1 { font-style: italic; color: var(--wine); }
+  .tema-home { display: flex; flex-direction: column; gap: 14px; }
+  .tema-home h3 { font-size: 24px; line-height: 1.2; }
+  .tema-home h3 a { color: var(--ink); text-decoration: none; }
+  .tema-home h3 a:hover { color: var(--wine); }
+  .tema-home .fio { margin-top: auto; align-self: flex-start; }
 </style>

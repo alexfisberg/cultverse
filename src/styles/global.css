@@ -63,15 +63,15 @@ p { margin: 0; }
   font-family: var(--serif); font-weight: 600; letter-spacing: .04em; font-size: 19px;
   padding: 14px 46px; min-height: 52px; border-radius: 8px;
   box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 5px var(--gold);
-  transition: box-shadow .25s ease;
+  transition: box-shadow .25s ease, background-color .25s ease, color .25s ease;
 }
-.btn:hover { color: var(--paper); box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 5px var(--gold), 0 0 0 4px var(--paper), 0 0 0 5px var(--gold); }
+.btn:hover, .btn.claro:hover { background: var(--wine); color: var(--paper); box-shadow: inset 0 0 0 4px var(--wine), inset 0 0 0 5px var(--gold); }
+.btn.claro:hover::before, .btn.claro:hover::after { color: var(--gold); }
 .btn.estrelado::before, .btn.estrelado::after { content: "\2726"; position: absolute; top: 50%; transform: translateY(-55%); color: var(--gold); font-size: 11px; line-height: 1; font-family: var(--sans); }
 .btn.estrelado::before { left: 17px; } .btn.estrelado::after { right: 17px; }
 .btn.lua { padding-left: 26px; padding-right: 30px; }
 .btn.claro { background: var(--paper-2); color: var(--wine); box-shadow: inset 0 0 0 1px var(--wine), inset 0 0 0 4px var(--paper-2), inset 0 0 0 5px var(--gold); }
 .btn.claro::before, .btn.claro::after { color: var(--wine); }
-.btn.claro:hover { color: var(--wine); box-shadow: inset 0 0 0 1px var(--wine), inset 0 0 0 4px var(--paper-2), inset 0 0 0 5px var(--gold), 0 0 0 4px var(--paper), 0 0 0 5px var(--wine); }
 .btn.pequeno { font-size: 17px; min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
 
 /* Link com fio de Ariadne e estrela */
@@ -100,7 +100,9 @@ p { margin: 0; }
 .orn.ml { left: 5px; top: 50%; transform: translateY(-50%); } .orn.mr { right: 5px; top: 50%; transform: translateY(-50%); }
 .orn.raios-tr { right: 4px; top: 4px; } .orn.raios-bl { left: 4px; bottom: 4px; } .orn.poeira { left: 14px; top: 12px; }
 .girada { transition: transform .35s ease; }
-@media (max-width: 640px) { .girada { transform: none !important; } .carta { padding: 22px; } }
+.girada:hover, a:hover > .girada, .cartao-conteudo:hover .girada { transform: rotate(var(--tilt)) translateY(-4px); }
+@media (hover: none), (prefers-reduced-motion: reduce) { .girada, .girada:hover { transform: none !important; transition: none; } }
+@media (max-width: 640px) { .carta { padding: 22px; } }
 
 .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: rgba(23, 21, 21, .55); border: 1px solid var(--paper); display: flex; align-items: center; justify-content: center; z-index: 2; }
 
@@ -116,20 +118,24 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .faixa .trilho { animation: none; } }
 .ponte { max-width: 900px; margin: 0 auto; padding: 120px 32px; text-align: center; }
 .ponte p { font-family: var(--serif); font-weight: 600; font-size: clamp(34px, 4.4vw, 60px); line-height: 1.1; }
-.caminho { border-top: 1px solid var(--ink); padding-top: 28px; display: flex; flex-direction: column; gap: 18px; }
+.caminho { position: relative; background: #F8F5EF; border: 1px solid var(--line); padding: 34px 30px 28px; display: flex; flex-direction: column; gap: 18px; }
+.caminho::before { content: ""; position: absolute; left: -1px; top: -1px; width: 3px; height: 62%; background: var(--wine); }
 .caminho h3 { font-size: 28px; }
-.caminho ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.caminho ul { margin: 0; padding-left: 22px; list-style: none; font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.caminho li { position: relative; }
+.caminho li::before { content: "\2726"; position: absolute; left: -20px; top: .2em; color: var(--wine); font-size: 11px; line-height: 1.4; }
 .caminho .links { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
 .selo { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--gold); padding: 2px 6px; }
 .filtros { display: flex; flex-wrap: wrap; gap: 10px; }
 .pilula { font: inherit; font-size: 14px; padding: 9px 16px; border-radius: 999px; cursor: pointer; min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--ink); }
 .pilula[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.pergunta { border-top: 2px solid var(--ink); padding-top: 22px; display: flex; flex-direction: column; gap: 14px; }
+.pergunta { padding: 40px 34px 30px !important; display: flex; flex-direction: column; gap: 14px; }
+.pergunta > :not(.orn) { position: relative; }
+.pergunta .fio { margin-top: auto; z-index: 2; }
 .pergunta h3 { font-size: 28px; line-height: 1.15; }
 .cartao-conteudo { display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: var(--ink); }
 .cartao-conteudo h3 { font-size: 24px; line-height: 1.2; transition: color .2s; }
 .cartao-conteudo:hover h3 { color: var(--wine); }
-.cartao-conteudo:hover .girada { transform: rotate(0deg) !important; }
 .captura { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
 .caixa { border: 1px solid var(--line); padding: 40px 36px; display: flex; flex-direction: column; gap: 16px; }
 .caixa.vinho { border-color: var(--wine); }
