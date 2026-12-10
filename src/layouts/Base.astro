@@ -8,7 +8,7 @@ import '../styles/global.css'
 import Botao from '../components/Botao.astro'
 import {whatsapp, INSTAGRAM} from '../lib/icones'
 interface Props { titulo?: string; descricao?: string; imagem?: string; atual?: string }
-const {titulo, descricao = 'Mitos e símbolos para compreender o que você vive. Conteúdos sobre mitologia, símbolos e arquétipos ligados ao autoconhecimento e à vida cotidiana.', imagem = '/img/colagem.jpg', atual = ''} = Astro.props
+const {titulo, descricao = 'Mitos e símbolos para compreender o que você vive. Conteúdos sobre mitologia, símbolos e arquétipos ligados ao autoconhecimento e à vida cotidiana.', imagem = '/img/abertura-cultverse.jpg', atual = ''} = Astro.props
 const tituloFinal = titulo ? `${titulo} · cultVERSE` : 'cultVERSE · Mitos e símbolos para compreender o que você vive'
 const urlImagem = new URL(imagem, Astro.site).toString()
 const menu = [
