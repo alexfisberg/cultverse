@@ -4,7 +4,10 @@ export const homePadrao = {
   titulo: 'Mitos e símbolos para compreender o que você vive.',
   destaque: 'você',
   apoio: 'Há histórias que nos ajudam a entender a nossa.\nAo explorar mitos e símbolos, podemos reconhecer padrões nas escolhas, dar nome às emoções e perceber o que antes passava despercebido.\nUm convite para acolher nossas contradições e descobrir novas possibilidades diante do que vivemos.',
-  imagem: {url: '/img/colagem.jpg', alt: 'Colagem: silhueta de mulher com cabelos de céu estrelado diante de um globo com um castelo, sob uma rosa dos ventos'},
+  imagem: {
+  url: '/img/abertura-cultverse.jpg',
+  alt: 'Colagem simbólica com figura feminina de cabelos dourados, lua vermelha, rosa dos ventos e paisagem oriental'
+},
   legendaImagem: 'o símbolo não dá uma resposta pronta.',
   temas: [
     {rotulo: 'Símbolos & Significados', slug: 'o-que-uma-chave-representa', imagem: {url: '/img/p-chave.jpg', alt: 'Colagem do post sobre o simbolismo da chave'},
