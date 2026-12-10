@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "seed": "sanity dataset import seed/seed.ndjson production --missing"
+    "seed": "sanity dataset import seed/seed.ndjson --dataset production --missing"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",
