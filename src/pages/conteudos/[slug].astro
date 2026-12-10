@@ -6,7 +6,7 @@ import Fio from '../../components/Fio.astro'
 import Cartao from '../../components/Cartao.astro'
 import Texto from '../../components/Texto.astro'
 import FormInscricao from '../../components/FormInscricao.astro'
-import {acervo, relacionados, dataExtensa, moldura, EIXO, FORMATO, type Conteudo} from '../../lib/conteudo'
+import {acervo, relacionados, dataExtensa, moldura, type Conteudo} from '../../lib/conteudo'
 import {whatsapp, INSTAGRAM, play} from '../../lib/icones'
 
 export async function getStaticPaths() {
@@ -25,11 +25,11 @@ const passos = {
 }
 const passo = passos[c.proximoPasso]
 ---
-<Base titulo={c.titulo} descricao={c.resumo} imagem={c.capa?.url}>
+<Base titulo={c.titulo} descricao={c.resumo} imagem={c.capa?.url} documento={c.id} semNovidades={c.proximoPasso === 'newsletter'}>
   <article>
     <header class="wrap cabeca-ensaio">
       <div class="pilha" style="gap: 22px">
-        <p class="rotulo vinho"><a href={`/conteudos?eixo=${c.eixo}`} style="color: inherit; text-decoration: none">{EIXO[c.eixo]}</a> · {FORMATO[c.formato]}</p>
+        <p class="rotulo vinho"><a href={`/conteudos?eixo=${c.eixo}`} style="color: inherit; text-decoration: none">{c.eixoNome}</a> · <a href={`/conteudos?categoria=${c.categoria.slug}`} style="color: inherit; text-decoration: none">{c.categoria.nome}</a></p>
         <h1>{c.titulo}</h1>
         <p class="apoio" style="font-size: 19px; max-width: 560px">{c.resumo}</p>
         <p class="meta"><time datetime={c.data}>{dataExtensa(c.data)}</time>{c.formato !== 'video' && c.minutos && <span>{c.minutos} min de leitura</span>}<span>Anna Beatriz</span></p>

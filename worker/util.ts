@@ -3,6 +3,7 @@ export interface Env {
   ASSETS: Fetcher
   BREVO_API_KEY?: string; BREVO_LISTAS?: string; EMAIL_CONTATO?: string; EMAIL_REMETENTE?: string
   DEPLOY_HOOK_URL?: string; SANITY_PROJECT_ID?: string
+  NEWSLETTER_AUTOMATICA?: string; SITE_URL?: string
 }
 
 export const json = (dados: unknown, status = 200) =>

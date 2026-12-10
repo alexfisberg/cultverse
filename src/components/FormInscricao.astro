@@ -1,14 +1,22 @@
 ---
 // Inscrição em lista (newsletter, Código Arcana, Clube). Envia para /api/inscrever.
 import Botao from './Botao.astro'
-interface Props { lista: 'newsletter' | 'codigo-arcana' | 'clube' | 'questionario'; botao?: string; id?: string; extra?: string }
-const {lista, botao = 'Quero receber', id = 'f-' + lista, extra = ''} = Astro.props
+interface Props { lista: 'newsletter' | 'codigo-arcana' | 'clube' | 'questionario'; botao?: string; id?: string; extra?: string; compacto?: boolean }
+const {lista, botao = 'Quero receber', id = 'f-' + lista, extra = '', compacto = false} = Astro.props
 ---
-<form class="form-lista pilha" data-lista={lista} data-extra={extra} novalidate>
-  <label class="campo" for={`${id}-email`}>Seu e-mail<input id={`${id}-email`} name="email" type="email" autocomplete="email" required placeholder="voce@email.com" /></label>
+<form class:list={['form-lista pilha', {compacto}]} data-lista={lista} data-extra={extra} novalidate>
+  {compacto ? (
+    <div class="linha-inscricao">
+      <label class="sr-only" for={`${id}-email`}>Seu e-mail</label>
+      <input id={`${id}-email`} name="email" type="email" autocomplete="email" required placeholder="Seu e-mail" />
+      <Botao submit>{botao}</Botao>
+    </div>
+  ) : (
+    <label class="campo" for={`${id}-email`}>Seu e-mail<input id={`${id}-email`} name="email" type="email" autocomplete="email" required placeholder="voce@email.com" /></label>
+  )}
   <label class="isca" aria-hidden="true">Não preencha<input name="site" tabindex="-1" autocomplete="off" /></label>
   <label class="consentimento"><input type="checkbox" name="consentimento" required /><span>Aceito receber e-mails da cultVERSE e li a <a href="/privacidade">Política de Privacidade</a>. Posso sair quando quiser.</span></label>
-  <div><Botao submit>{botao}</Botao></div>
+  {!compacto && <div><Botao submit>{botao}</Botao></div>}
   <p class="aviso" role="status" aria-live="polite"></p>
 </form>
 <script>
@@ -22,9 +30,15 @@ const {lista, botao = 'Quero receber', id = 'f-' + lista, extra = ''} = Astro.pr
       aviso.textContent = 'Enviando…'
       try {
         const r = await fetch('/api/inscrever', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: dados.get('email'), site: dados.get('site'), lista: f.dataset.lista, extra: f.dataset.extra || ''})})
-        aviso.textContent = r.ok ? 'Pronto! Confira seu e-mail para confirmar a inscrição.' : 'Não foi possível enviar agora. Tente de novo em instantes.'
+        aviso.textContent = r.ok ? 'Pronto! Os próximos textos vão chegar no seu e-mail.' : 'Não foi possível enviar agora. Tente de novo em instantes.'
         if (r.ok) f.reset()
       } catch { aviso.textContent = 'Não foi possível enviar agora. Tente de novo em instantes.' }
     })
   }
 </script>
+<style>
+  .linha-inscricao { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+  .linha-inscricao input { flex: 1 1 240px; min-height: 52px; padding: 0 16px; font: inherit; font-size: 16px; color: var(--ink);
+    background: var(--card, #FBF9F4); border: 1px solid var(--line); border-radius: 8px; }
+  .linha-inscricao input:focus { outline: 2px solid var(--wine); outline-offset: 2px; }
+</style>

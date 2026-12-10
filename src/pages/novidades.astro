@@ -1,0 +1,56 @@
+---
+// Página de assinatura, no estilo Substack: convite, formulário e os textos mais recentes.
+import Base from '../layouts/Base.astro'
+import FormInscricao from '../components/FormInscricao.astro'
+import Moldura from '../components/Moldura.astro'
+import T from '../components/T.astro'
+import Fio from '../components/Fio.astro'
+import {acervo, dataExtensa} from '../lib/conteudo'
+const {conteudos} = await acervo()
+const recentes = conteudos.slice(0, 6)
+---
+<Base titulo="Receber novidades" atual="/novidades" descricao="Receba os novos textos da cultVERSE no seu e-mail." semNovidades>
+  <section class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 64px; padding-top: 88px; padding-bottom: 88px; align-items: center">
+    <div class="pilha" style="gap: 22px; max-width: 560px">
+      <T k="novidades.pagina.titulo" tag="h1" style="font-size: clamp(42px, 5.4vw, 68px); line-height: 1.04">Cartas da cultVERSE</T>
+      <T k="novidades.pagina.texto" tag="p" style="font-size: 19px; line-height: 1.6">Cada novo ensaio, nota ou vídeo chega no seu e-mail, com uma pergunta para levar ao seu dia. Mitos, símbolos e arquétipos para compreender o que você vive.</T>
+      <T k="novidades.pagina.detalhe" tag="p" class="apoio" style="font-size: 15px">Gratuito. Você pode sair quando quiser, com um clique no fim de cada e-mail.</T>
+      <FormInscricao lista="newsletter" id="f-novidades" botao="Assinar" compacto />
+    </div>
+    <div style="display: flex; justify-content: center; padding: 16px">
+      <Moldura tipo="estrelas" giro={1.4} style="max-width: 380px; width: 100%">
+        <img class="miolo" src="/img/p-chave.jpg" alt="Colagem com uma chave antiga, do post sobre o simbolismo da chave" style="aspect-ratio: 4 / 5; object-fit: cover" />
+      </Moldura>
+    </div>
+  </section>
+  <section class="secao"><div class="wrap pilha" style="gap: 32px; max-width: 900px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px">
+      <T k="novidades.pagina.recentes" tag="h2" class="titulo-secao" style="font-size: 38px">Os textos mais recentes</T>
+      <Fio href="/conteudos" tinta>Todo o acervo</Fio>
+    </div>
+    <ol class="arquivo">
+      {recentes.map((c) => (
+        <li>
+          <a href={`/conteudos/${c.slug}`}>
+            <span class="rotulo vinho">{c.categoria.nome}{c.eixoNome && ` · ${c.eixoNome}`}</span>
+            <strong>{c.titulo}</strong>
+            <span class="apoio">{c.resumo}</span>
+            <time datetime={c.data}>{dataExtensa(c.data)}</time>
+          </a>
+          {c.capa && <img src={c.capa.url} alt="" loading="lazy" />}
+        </li>
+      ))}
+    </ol>
+    <p class="apoio" style="font-size: 14px">Prefere um leitor de feeds? Assine pelo <a href="/rss.xml">RSS</a>.</p>
+  </div></section>
+</Base>
+<style>
+  .arquivo { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .arquivo li { display: grid; grid-template-columns: 1fr 112px; gap: 24px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .arquivo a { display: flex; flex-direction: column; gap: 6px; color: var(--ink); text-decoration: none; }
+  .arquivo strong { font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.15; }
+  .arquivo a:hover strong { color: var(--wine); }
+  .arquivo time { font-size: 13px; color: var(--muted); }
+  .arquivo img { width: 112px; height: 112px; object-fit: cover; }
+  @media (max-width: 560px) { .arquivo li { grid-template-columns: 1fr 72px; } .arquivo img { width: 72px; height: 72px; } }
+</style>

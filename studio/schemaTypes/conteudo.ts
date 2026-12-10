@@ -24,7 +24,22 @@ const PROXIMO_PASSO = [
   {title: 'Receber por e-mail', value: 'newsletter'},
 ]
 
-const formato = (doc: any) => doc?.formato
+// Categorias padrão (criadas pelo script de migração). Para elas o formulário esconde
+// os campos que não se aplicam; numa categoria nova, todos os campos ficam visíveis.
+export const CATEGORIA_PADRAO: Record<string, string> = {
+  'categoria-ensaio': 'texto', 'categoria-nota': 'nota', 'categoria-visual': 'imagens', 'categoria-video': 'video',
+}
+const tipoConhecido = (doc: any): string | undefined => {
+  const ref = doc?.categoria?._ref
+  if (ref) return CATEGORIA_PADRAO[ref]
+  return {ensaio: 'texto', nota: 'nota', visual: 'imagens', video: 'video'}[doc?.formato as string]
+}
+// Tipo de página da categoria escolhida (consulta a Sanity; usado nas validações)
+const tipoDaCategoria = async (ctx: any): Promise<string | undefined> => {
+  const ref = ctx.document?.categoria?._ref
+  if (!ref) return tipoConhecido(ctx.document)
+  return CATEGORIA_PADRAO[ref] ?? ctx.getClient({apiVersion: '2026-11-01'}).fetch('*[_id == $id][0].tipo', {id: ref})
+}
 
 export const conteudo = defineType({
   name: 'conteudo',
@@ -37,13 +52,16 @@ export const conteudo = defineType({
   ],
   fields: [
     defineField({
-      name: 'formato',
-      title: 'Formato',
-      type: 'string',
-      options: {list: FORMATOS, layout: 'radio', direction: 'horizontal'},
-      initialValue: 'ensaio',
-      validation: (r) => r.required(),
+      name: 'categoria',
+      title: 'Categoria',
+      description: 'Escolha uma existente ou clique em "Criar" para uma nova. Nomes podem ser trocados em Categorias.',
+      type: 'reference',
+      to: [{type: 'categoria'}],
+      options: {disableNew: false},
+      validation: (r) => r.required().error('Escolha uma categoria.'),
     }),
+    // Campo antigo (antes das categorias editáveis). Mantido oculto para não perder dados.
+    defineField({name: 'formato', type: 'string', hidden: true}),
     defineField({
       name: 'titulo',
       title: 'Título',
@@ -64,31 +82,35 @@ export const conteudo = defineType({
       description: 'Arraste a imagem para cá. Na nota, é opcional.',
       type: 'imagemComAlt',
       validation: (r) =>
-        r.custom((valor, ctx) =>
-          formato(ctx.document) !== 'nota' && !valor ? 'Escolha uma imagem de capa.' : true,
-        ),
+        r.custom(async (valor, ctx) => (!valor && (await tipoDaCategoria(ctx)) !== 'nota' ? 'Escolha uma imagem de capa.' : true)),
     }),
     defineField({
       name: 'video',
       title: 'Vídeo',
       type: 'video',
-      hidden: ({document}) => formato(document) !== 'video',
+      hidden: ({document}) => {
+        const t = tipoConhecido(document)
+        return t !== undefined && t !== 'video'
+      },
       validation: (r) =>
-        r.custom((valor, ctx) => (formato(ctx.document) === 'video' && !valor ? 'Cole o link do vídeo.' : true)),
+        r.custom(async (valor, ctx) => (!valor && (await tipoDaCategoria(ctx)) === 'video' ? 'Cole o link do vídeo.' : true)),
     }),
     defineField({
       name: 'galeria',
       title: 'Sequência de imagens',
       description: 'Arraste as imagens na ordem em que devem aparecer.',
       type: 'galeria',
-      hidden: ({document}) => formato(document) !== 'visual',
+      hidden: ({document}) => {
+        const t = tipoConhecido(document)
+        return t !== undefined && t !== 'imagens'
+      },
     }),
     defineField({
       name: 'corpo',
       title: 'Texto',
       description: 'Use os botões da barra para títulos, citações, imagens e vídeos no meio do texto.',
       type: 'corpo',
-      hidden: ({document}) => formato(document) === 'nota',
+      hidden: ({document}) => tipoConhecido(document) === 'nota',
     }),
     defineField({
       name: 'perguntaFinal',
@@ -107,13 +129,17 @@ export const conteudo = defineType({
 
     // ---- Onde aparece ----
     defineField({
-      name: 'eixo',
+      name: 'eixoRef',
       title: 'Eixo',
-      type: 'string',
+      description: 'Os nomes dos eixos podem ser trocados em Eixos.',
+      type: 'reference',
+      to: [{type: 'eixo'}],
       fieldset: 'organizar',
-      options: {list: EIXOS, layout: 'radio', direction: 'horizontal'},
+      options: {disableNew: false},
       validation: (r) => r.required().error('Escolha um eixo.'),
     }),
+    // Campo antigo do eixo, oculto
+    defineField({name: 'eixo', type: 'string', hidden: true}),
     defineField({
       name: 'palavrasChave',
       title: 'Palavras',
@@ -197,10 +223,10 @@ export const conteudo = defineType({
     {title: 'Título (A–Z)', name: 'titulo', by: [{field: 'titulo', direction: 'asc'}]},
   ],
   preview: {
-    select: {title: 'titulo', formato: 'formato', eixo: 'eixo', media: 'capa', data: 'dataPublicacao'},
-    prepare({title, formato, eixo, media, data}) {
-      const f = FORMATOS.find((x) => x.value === formato)?.title ?? ''
-      const e = EIXOS.find((x) => x.value === eixo)?.title ?? ''
+    select: {title: 'titulo', categoria: 'categoria.nome', eixo: 'eixoRef.nome', formato: 'formato', media: 'capa', data: 'dataPublicacao'},
+    prepare({title, categoria, eixo, formato, media, data}) {
+      const f = categoria || FORMATOS.find((x) => x.value === formato)?.title || ''
+      const e = eixo || ''
       const agendado = data && new Date(data) > new Date() ? `agendado para ${new Date(data).toLocaleDateString('pt-BR')}` : ''
       return {title: title || 'Sem título', subtitle: [f, e, agendado].filter(Boolean).join(' · '), media: media ?? DocumentTextIcon}
     },

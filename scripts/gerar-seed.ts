@@ -14,11 +14,18 @@ const imagem = (i?: {url: string; alt: string; legenda?: string; credito?: strin
 const ref = (_ref: string, k: number) => ({_type: 'reference', _ref, _key: 'r' + k})
 
 const docs: any[] = []
+// Categorias e eixos editáveis (mesmos ids do script de migração)
+const CAT: Record<string, [string, string, string]> = {ensaio: ['categoria-ensaio', 'Ensaio', 'texto'], nota: ['categoria-nota', 'Nota', 'nota'], visual: ['categoria-visual', 'Ensaio visual', 'imagens'], video: ['categoria-video', 'Vídeo', 'video']}
+const PLURAL: Record<string, string> = {ensaio: 'Ensaios', nota: 'Notas', visual: 'Ensaios visuais', video: 'Vídeos'}
+for (const [f, [id, nome, tipo]] of Object.entries(CAT)) docs.push({_id: id, _type: 'categoria', nome, plural: PLURAL[f], tipo, slug: {_type: 'slug', current: f}})
+const EIXOS: [string, string, number][] = [['arquetipos', 'Arquétipos', 1], ['mitos-ciclos', 'Mitos & Símbolos', 2], ['psique-sombra', 'Psique & Sombra', 3]]
+for (const [slug, nome, ordem] of EIXOS) docs.push({_id: 'eixo-' + slug, _type: 'eixo', nome, ordem, slug: {_type: 'slug', current: slug}})
 for (const p of palavras) docs.push({_id: 'palavra-' + p.slug, _type: 'palavraChave', nome: p.nome, slug: {_type: 'slug', current: p.slug}})
 for (const p of personagens) docs.push({_id: 'personagem-' + p.slug, _type: 'personagem', nome: p.nome, slug: {_type: 'slug', current: p.slug}, simboliza: p.simboliza, tradicao: p.tradicao})
 for (const c of conteudos) {
   docs.push({
-    _id: c.id, _type: 'conteudo', formato: c.formato, titulo: c.titulo, slug: {_type: 'slug', current: c.slug}, resumo: c.resumo, eixo: c.eixo,
+    _id: c.id, _type: 'conteudo', titulo: c.titulo, slug: {_type: 'slug', current: c.slug}, resumo: c.resumo,
+    categoria: {_type: 'reference', _ref: CAT[c.formato][0]}, eixoRef: {_type: 'reference', _ref: 'eixo-' + c.eixo},
     ...(c.capa && {capa: imagem(c.capa)}),
     ...(c.video && {video: {_type: 'video', url: c.video.url, legenda: c.video.legenda}}),
     ...(c.galeria && {galeria: {_type: 'galeria', imagens: c.galeria.map((g, i) => ({...imagem(g), _key: 'g' + i}))}}),

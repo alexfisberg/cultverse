@@ -1,0 +1,19 @@
+---
+// Faixa de assinatura, no estilo Substack, antes do rodapé de todas as páginas.
+import FormInscricao from './FormInscricao.astro'
+import T from './T.astro'
+---
+<section class="novidades-faixa" aria-labelledby="novidades-faixa-titulo">
+  <div class="wrap">
+    <div class="pilha" style="gap: 10px">
+      <T k="novidades.faixa.titulo" tag="h2" id="novidades-faixa-titulo">Receba os novos textos da cultVERSE no seu e-mail.</T>
+      <T k="novidades.faixa.texto" tag="p" class="apoio">Ensaios sobre mitos, símbolos e arquétipos, no seu ritmo. Sem spam: só quando houver texto novo.</T>
+    </div>
+    <FormInscricao lista="newsletter" id="f-faixa" botao="Assinar" compacto />
+  </div>
+</section>
+<style>
+  .novidades-faixa { border-top: 1px solid var(--line); background: #EFE9DE; }
+  .novidades-faixa .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px 64px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+  .novidades-faixa h2 { font-size: clamp(28px, 3vw, 38px); line-height: 1.12; }
+</style>

@@ -1,5 +1,6 @@
 import {conteudo} from './conteudo'
-import {palavraChave, personagem} from './taxonomias'
+import {palavraChave, personagem, categoria, eixo} from './taxonomias'
+import {textosSite} from './textosSite'
 import {imagemComAlt, video, galeria, citacaoDestacada, corpo} from './objects/blocos'
 import {acervoDestaques} from './acervoDestaques'
 import {paginaInicial} from './paginaInicial'
@@ -8,6 +9,9 @@ export const schemaTypes = [
   conteudo,
   paginaInicial, // documento único
   acervoDestaques, // documento único
+  textosSite, // documento único
+  categoria,
+  eixo,
   palavraChave,
   personagem,
   imagemComAlt,

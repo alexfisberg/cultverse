@@ -3,10 +3,10 @@ import Base from '../../layouts/Base.astro'
 import Moldura from '../../components/Moldura.astro'
 import Botao from '../../components/Botao.astro'
 import Cartao from '../../components/Cartao.astro'
-import {acervo, destaques, moldura, EIXO, FORMATO} from '../../lib/conteudo'
+import {acervo, destaques, moldura} from '../../lib/conteudo'
 import {play} from '../../lib/icones'
 
-const {conteudos, palavras, personagens} = await acervo()
+const {conteudos, palavras, personagens, eixos, categorias} = await acervo()
 const fixos = await destaques()
 const usadas = new Set(conteudos.flatMap((c) => c.palavras.map((p) => p.slug)))
 const nuvem = palavras.filter((p) => usadas.has(p.slug))
@@ -26,7 +26,7 @@ const proporcoes = ['4 / 5', '1 / 1', '4 / 5', '3 / 4', '1 / 1', '4 / 5']
             </Moldura>
           </a>
           <div class="pilha" style="gap: 20px">
-            <p class="rotulo vinho">{FORMATO[c.formato]} · {EIXO[c.eixo]}</p>
+            <p class="rotulo vinho">{c.categoria.nome}{c.eixoNome && ` · ${c.eixoNome}`}</p>
             <h2>{c.titulo}</h2>
             <p class="apoio">{c.resumo}</p>
             <div><Botao href={`/conteudos/${c.slug}`} tipo={c.formato === 'video' ? 'lua' : 'carta'}>{c.formato === 'video' ? 'Assistir' : 'Ler agora'}</Botao></div>
@@ -48,25 +48,25 @@ const proporcoes = ['4 / 5', '1 / 1', '4 / 5', '3 / 4', '1 / 1', '4 / 5']
   <section class="secao" style="border-top: 0"><div class="wrap pilha" style="gap: 40px">
     <div class="pilha" style="max-width: 760px">
       <h1 class="titulo-secao">Acervo</h1>
-      <p class="apoio">Ensaios, notas, imagens e vídeos para ler no seu ritmo. Filtre por eixo, formato ou palavra.</p>
+      <p class="apoio">Ensaios, notas, imagens e vídeos para ler no seu ritmo. Filtre por eixo, categoria ou palavra.</p>
     </div>
     <div class="barra-filtros">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center">
         <div class="abas" role="group" aria-label="Eixo" data-filtro="eixo">
           <button class="aba" data-v="" aria-pressed="true">Tudo</button>
-          {Object.entries(EIXO).map(([v, n]) => <button class="aba" data-v={v} aria-pressed="false">{n}</button>)}
+          {eixos.map((e) => <button class="aba" data-v={e.slug} aria-pressed="false">{e.nome}</button>)}
         </div>
         <label class="busca"><span class="sr">Buscar</span><span aria-hidden="true">⌕</span><input id="busca" type="search" placeholder="Buscar no acervo" /></label>
       </div>
-      <div class="filtros" role="group" aria-label="Formato" data-filtro="formato">
-        <button class="pilula" data-v="" aria-pressed="true">Todos os formatos</button>
-        {Object.entries(FORMATO).map(([v, n]) => <button class="pilula" data-v={v} aria-pressed="false">{n}</button>)}
+      <div class="filtros" role="group" aria-label="Categoria" data-filtro="categoria">
+        <button class="pilula" data-v="" aria-pressed="true">Todas as categorias</button>
+        {categorias.map((g) => <button class="pilula" data-v={g.slug} aria-pressed="false">{g.plural || g.nome}</button>)}
       </div>
     </div>
     <p id="filtro-palavra" class="apoio" hidden>Palavra: <strong></strong> · <button class="fio-simples" type="button" id="limpar-palavra">limpar</button></p>
     <div class="mosaico" id="mosaico">
       {conteudos.map((c, i) => (
-        <div class="item" data-eixo={c.eixo} data-formato={c.formato} data-palavras={c.palavras.map((p) => p.slug).join(' ')}
+        <div class="item" data-eixo={c.eixo} data-categoria={c.categoria.slug} data-palavras={c.palavras.map((p) => p.slug).join(' ')}
              data-busca={`${c.titulo} ${c.resumo} ${c.palavras.map((p) => p.nome).join(' ')} ${c.personagens.map((p) => p.nome).join(' ')}`.toLowerCase()}>
           <Cartao c={c} moldura={moldura(c, i)} giro={giros[i % giros.length]} proporcao={proporcoes[i % proporcoes.length]} />
         </div>
@@ -107,12 +107,12 @@ const proporcoes = ['4 / 5', '1 / 1', '4 / 5', '3 / 4', '1 / 1', '4 / 5']
 
   // filtros do mosaico
   const params = new URLSearchParams(location.search)
-  const estado: Record<string, string> = {eixo: params.get('eixo') || '', formato: params.get('formato') || '', palavra: params.get('palavra') || '', busca: ''}
+  const estado: Record<string, string> = {eixo: params.get('eixo') || '', categoria: params.get('categoria') || params.get('formato') || '', palavra: params.get('palavra') || '', busca: ''}
   const itens = [...document.querySelectorAll<HTMLElement>('#mosaico .item')]
   const aplicar = () => {
     let n = 0
     for (const it of itens) {
-      const ok = (!estado.eixo || it.dataset.eixo === estado.eixo) && (!estado.formato || it.dataset.formato === estado.formato)
+      const ok = (!estado.eixo || it.dataset.eixo === estado.eixo) && (!estado.categoria || it.dataset.categoria === estado.categoria)
         && (!estado.palavra || it.dataset.palavras!.split(' ').includes(estado.palavra)) && (!estado.busca || it.dataset.busca!.includes(estado.busca))
       it.hidden = !ok; if (ok) n++
     }

@@ -6,12 +6,13 @@ import {createImageUrlBuilder} from '@sanity/image-url'
 import * as reserva from '../data/reserva'
 import {homePadrao, type Home} from '../data/home'
 
-export type Eixo = 'arquetipos' | 'mitos-ciclos' | 'psique-sombra'
+export type Eixo = string
 export type Formato = 'ensaio' | 'nota' | 'visual' | 'video'
 export interface Termo { nome: string; slug: string; simboliza?: string; descricao?: string; resumo?: string; tradicao?: string }
 export interface Imagem { url: string; alt: string; legenda?: string; credito?: string }
 export interface Conteudo {
   id: string; slug: string; formato: Formato; titulo: string; resumo: string; eixo: Eixo
+  categoria: {nome: string; slug: string; plural?: string}; eixoNome: string
   capa?: Imagem; videoCapa?: string; video?: {url: string; legenda?: string}; galeria?: Imagem[]
   palavras: Termo[]; personagens: Termo[]; data: string; corpo?: any[]; perguntaFinal?: string
   proximoPasso: 'questionario' | 'codigo-arcana' | 'whatsapp' | 'newsletter'; destaqueHome?: boolean
@@ -20,6 +21,21 @@ export interface Conteudo {
 
 export const EIXO: Record<Eixo, string> = {arquetipos: 'Arquétipos', 'mitos-ciclos': 'Mitos & Símbolos', 'psique-sombra': 'Psique & Sombra'}
 export const FORMATO: Record<Formato, string> = {ensaio: 'Ensaio', nota: 'Nota', visual: 'Ensaio visual', video: 'Vídeo'}
+export const PLURAL: Record<Formato, string> = {ensaio: 'Ensaios', nota: 'Notas', visual: 'Ensaios visuais', video: 'Vídeos'}
+const TIPO_FORMATO: Record<string, Formato> = {texto: 'ensaio', nota: 'nota', imagens: 'visual', video: 'video'}
+export interface Grupo { nome: string; slug: string; plural?: string }
+
+// Completa categoria e eixo a partir dos campos novos (editáveis) ou dos antigos (texto fixo)
+function classificar<T extends {formato?: string; eixo?: string}>(d: T & {cat?: any; eix?: any}) {
+  const formato: Formato = TIPO_FORMATO[d.cat?.tipo] || (d.formato as Formato) || 'ensaio'
+  const nomeCat = d.cat?.nome || FORMATO[(d.formato as Formato) || formato]
+  const eixo = d.eix?.slug || (d.eix?.nome ? slugificar(d.eix.nome) : d.eixo) || ''
+  return {
+    formato,
+    categoria: {nome: nomeCat, slug: d.cat?.slug || slugificar(nomeCat), plural: d.cat?.plural},
+    eixo, eixoNome: d.eix?.nome || EIXO[eixo] || '',
+  }
+}
 
 const projectId = import.meta.env?.PUBLIC_SANITY_PROJECT_ID || '9l6j8whf'
 const client = createClient({projectId, dataset: 'production', apiVersion: '2026-11-01', useCdn: false})
@@ -47,7 +63,7 @@ function normalizar(d: any): Conteudo {
     return b
   })
   return {
-    id: d._id, slug: d.slug || slugificar(d.titulo), formato: d.formato, titulo: d.titulo, resumo: d.resumo, eixo: d.eixo,
+    id: d._id, slug: d.slug || slugificar(d.titulo), titulo: d.titulo, resumo: d.resumo, ...classificar(d),
     capa: imagem(d.capa), videoCapa: d.videoCapa, video: d.video,
     galeria: d.galeria?.imagens?.map((i: any) => imagem(i, 900)),
     palavras: termos(d.palavras), personagens: termos(d.personagens), data: d.dataPublicacao,
@@ -57,13 +73,16 @@ function normalizar(d: any): Conteudo {
 }
 
 const PUBLICADO = `_type == "conteudo" && defined(titulo) && dataPublicacao <= now() && !(_id in path("drafts.**"))`
-const CAMPOS = `_id, formato, titulo, "slug": slug.current, resumo, eixo, capa, "videoCapa": videoCapa.asset->url, video,
+const CAMPOS = `_id, formato, titulo, "slug": slug.current, resumo, eixo, capa,
+  "cat": categoria->{nome, plural, tipo, "slug": slug.current}, "eix": eixoRef->{nome, "slug": slug.current}, "videoCapa": videoCapa.asset->url, video,
   galeria, dataPublicacao, corpo[]{..., markDefs[]{..., _type == "linkInterno" => {"slug": ref->slug.current, "tituloRef": ref->titulo}}}, perguntaFinal, proximoPasso, destaqueHome, instagram,
   "relacionadosIds": relacionados[]._ref,
   "palavras": palavrasChave[]->{nome, "slug": slug.current},
   "personagens": personagens[]->{nome, "slug": slug.current, simboliza}`
 
-let cache: Promise<{conteudos: Conteudo[]; palavras: Termo[]; personagens: Termo[]; fixados: string[]; home: Home; fonte: 'sanity' | 'reserva'}> | null = null
+type Acervo = {conteudos: Conteudo[]; palavras: Termo[]; personagens: Termo[]; fixados: string[]; home: Home
+  eixos: Grupo[]; categorias: Grupo[]; textos: Record<string, string>; fonte: 'sanity' | 'reserva'}
+let cache: Promise<Acervo> | null = null
 
 export function acervo() {
   if (!cache) cache = carregar()
@@ -77,16 +96,38 @@ async function carregar() {
       "palavras": *[_type == "palavraChave" && defined(nome)] | order(nome asc){nome, "slug": slug.current, descricao},
       "personagens": *[_type == "personagem" && defined(nome)] | order(nome asc){nome, "slug": slug.current, simboliza, resumo, tradicao},
       "fixados": *[_id == "acervoDestaques"][0].fixados[]._ref,
+      "eixos": *[_type == "eixo" && defined(nome) && !(_id in path("drafts.**"))] | order(ordem asc, nome asc){nome, "slug": slug.current},
+      "textos": *[_id == "textosSite"][0].itens[]{chave, valor},
       "home": *[_id == "paginaInicial"][0]{..., "temas": temas[]{..., "slug": conteudo->slug.current, "tituloConteudo": conteudo->titulo}}
     }`)
     if (r?.conteudos?.length) {
-      return {conteudos: r.conteudos.map(normalizar), palavras: termos(r.palavras), personagens: termos(r.personagens), fixados: r.fixados || [], home: montarHome(r.home), fonte: 'sanity' as const}
+      const conteudos: Conteudo[] = r.conteudos.map(normalizar)
+      const eixos: Grupo[] = (r.eixos || []).map((e: any) => ({nome: e.nome, slug: e.slug || slugificar(e.nome)}))
+      return {conteudos, palavras: termos(r.palavras), personagens: termos(r.personagens), fixados: r.fixados || [], home: montarHome(r.home),
+        eixos: eixos.length ? eixos : eixosDe(conteudos), categorias: categoriasDe(conteudos), textos: mapaTextos(r.textos), fonte: 'sanity' as const}
     }
     console.warn('[cultVERSE] Sanity sem conteúdo publicado: usando o conteúdo de reserva.')
   } catch (e: any) {
     console.warn('[cultVERSE] Sanity indisponível (' + (e?.message || e) + '): usando o conteúdo de reserva.')
   }
-  return {conteudos: reserva.conteudos, palavras: reserva.palavras, personagens: reserva.personagens, fixados: reserva.fixados, home: homePadrao, fonte: 'reserva' as const}
+  const conteudos = (reserva.conteudos as any[]).map((c) => ({...c, ...classificar(c)})) as Conteudo[]
+  return {conteudos, palavras: reserva.palavras, personagens: reserva.personagens, fixados: reserva.fixados, home: homePadrao,
+    eixos: eixosDe(conteudos), categorias: categoriasDe(conteudos), textos: {}, fonte: 'reserva' as const}
+}
+
+// Eixos e categorias que aparecem nos filtros do acervo
+function eixosDe(cs: Conteudo[]): Grupo[] {
+  const ordem = Object.keys(EIXO)
+  const m = new Map(cs.filter((c) => c.eixo).map((c) => [c.eixo, {nome: c.eixoNome, slug: c.eixo}]))
+  return [...m.values()].sort((a, b) => (ordem.indexOf(a.slug) + 1 || 99) - (ordem.indexOf(b.slug) + 1 || 99))
+}
+function categoriasDe(cs: Conteudo[]): Grupo[] {
+  const m = new Map<string, Grupo>()
+  for (const c of cs) if (!m.has(c.categoria.slug)) m.set(c.categoria.slug, {nome: c.categoria.nome, slug: c.categoria.slug, plural: (c.categoria as any).plural || PLURAL[c.formato]})
+  return [...m.values()]
+}
+function mapaTextos(l: any[] = []): Record<string, string> {
+  return Object.fromEntries((l || []).filter((t) => t?.chave && typeof t.valor === 'string').map((t) => [t.chave, t.valor]))
 }
 
 // Página inicial: cada campo vazio no painel usa o texto padrão (src/data/home.ts)
@@ -94,7 +135,7 @@ export function montarHome(h: any): Home {
   if (!h) return homePadrao
   const ou = <T,>(v: T | undefined | null | '', p: T): T => (v === undefined || v === null || v === '' ? p : v)
   const temas = (h.temas || []).filter((t: any) => t?.titulo).map((t: any) => ({
-    rotulo: t.rotulo || '', titulo: t.titulo, resumo: t.resumo || '', emDesenvolvimento: !!t.emDesenvolvimento,
+    _key: t._key, rotulo: t.rotulo || '', titulo: t.titulo, resumo: t.resumo || '', emDesenvolvimento: !!t.emDesenvolvimento,
     slug: t.slug || (t.tituloConteudo ? slugificar(t.tituloConteudo) : undefined), imagem: imagem(t.imagem, 900),
   }))
   return {

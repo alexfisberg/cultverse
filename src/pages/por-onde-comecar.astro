@@ -4,6 +4,7 @@ import Moldura from '../components/Moldura.astro'
 import Botao from '../components/Botao.astro'
 import Fio from '../components/Fio.astro'
 import FormInscricao from '../components/FormInscricao.astro'
+import T from '../components/T.astro'
 import {acervo} from '../lib/conteudo'
 import {whatsapp, luas} from '../lib/icones'
 
@@ -37,13 +38,13 @@ const sugestoes = Object.fromEntries(['arquetipos', 'mitos-ciclos', 'psique-somb
   return [e, c ? {titulo: c.titulo, slug: c.slug} : null]
 }))
 ---
-<Base titulo="Por onde começar?" atual="/por-onde-comecar" descricao="Quatro perguntas para encontrar o seu próximo passo na cultVERSE.">
+<Base titulo="Por onde começar?" atual="/por-onde-comecar" semNovidades descricao="Quatro perguntas para encontrar o seu próximo passo na cultVERSE.">
   <section class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 64px; padding-top: 80px; padding-bottom: 96px; align-items: start">
     <div class="pilha quiz" style="gap: 8px" id="quiz" data-sugestoes={JSON.stringify(sugestoes)}>
       <div class="progresso" aria-hidden="true"><span style="width: 0%"></span></div>
       <div class="passo" data-passo="intro">
         <h1 tabindex="-1" style="font-size: clamp(40px, 5vw, 64px); line-height: 1.05">Por onde começar?</h1>
-        <p class="apoio" style="font-size: 19px; margin: 20px 0 32px">Quatro perguntas para encontrar o seu próximo passo: um conteúdo para ler, uma proposta de estudo ou uma conversa. Leva dois minutos e não pede cadastro.</p>
+        <T k="comecar.intro" tag="p" class="apoio" style="font-size: 19px; margin: 20px 0 32px">Quatro perguntas para encontrar o seu próximo passo: um conteúdo para ler, uma proposta de estudo ou uma conversa. Leva dois minutos e não pede cadastro.</T>
         <Botao tipo="lua" class="comecar">Começar</Botao>
       </div>
       {perguntas.map((p, i) => (

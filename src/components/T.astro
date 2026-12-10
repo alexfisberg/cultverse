@@ -1,0 +1,15 @@
+---
+// Texto editável no modo de edição do site.
+// Mostra o texto salvo em "Textos do site" (chave k) ou, se não houver, o texto original do código.
+// Uso: <T k="home.caminhos.titulo" tag="h2" class="titulo-secao">Texto original</T>
+import {acervo} from '../lib/conteudo'
+interface Props { k: string; tag?: string; class?: string; style?: string; [attr: string]: any }
+const {k, tag = 'span', class: cls, style, ...resto} = Astro.props
+const {textos} = await acervo()
+const original = (await Astro.slots.render('default')).trim()
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const salvo = textos[k]
+const html = salvo !== undefined && salvo.trim() !== '' ? esc(salvo).replace(/\n/g, '<br />') : original
+const Tag = tag as any
+---
+<Tag data-texto={k} class={cls} style={style} {...resto} set:html={html} />

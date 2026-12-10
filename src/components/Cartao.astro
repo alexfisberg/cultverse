@@ -1,7 +1,7 @@
 ---
 // Cartão de conteúdo usado no acervo, na home e nos relacionados.
 import Moldura from './Moldura.astro'
-import {EIXO, FORMATO, type Conteudo} from '../lib/conteudo'
+import {type Conteudo} from '../lib/conteudo'
 import {estrela, play} from '../lib/icones'
 interface Props { c: Conteudo; moldura?: any; giro?: number; proporcao?: string }
 const {c, moldura = 'estrelas', giro = 0, proporcao = '4 / 5'} = Astro.props
@@ -9,7 +9,7 @@ const {c, moldura = 'estrelas', giro = 0, proporcao = '4 / 5'} = Astro.props
 <a href={`/conteudos/${c.slug}`} class="cartao-conteudo">
   {c.formato === 'nota' ? (
     <div class="nota">
-      <p class="rotulo">Nota · {EIXO[c.eixo]}</p>
+      <p class="rotulo">{c.categoria.nome}{c.eixoNome && ` · ${c.eixoNome}`}</p>
       <p class="titulo">{c.titulo}</p>
       <p class="apoio" style="font-size: 15px">{c.resumo}</p>
       <Fragment set:html={estrela()} />
@@ -20,7 +20,7 @@ const {c, moldura = 'estrelas', giro = 0, proporcao = '4 / 5'} = Astro.props
         {c.capa ? <img class="miolo" src={c.capa.url} alt={c.capa.alt} loading="lazy" style={`aspect-ratio: ${proporcao}`} /> : <div class="miolo" style={`aspect-ratio: ${proporcao}; background: #E4DCCD`}></div>}
         {c.formato === 'video' && <Fragment set:html={play} />}
       </Moldura>
-      <p class="rotulo" style="margin-top: 6px">{FORMATO[c.formato]} · {EIXO[c.eixo]}</p>
+      <p class="rotulo" style="margin-top: 6px">{c.categoria.nome}{c.eixoNome && ` · ${c.eixoNome}`}</p>
       <h3>{c.titulo}</h3>
       <p class="apoio" style="font-size: 15px">{c.resumo}</p>
     </>

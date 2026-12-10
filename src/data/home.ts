@@ -15,7 +15,7 @@ export const homePadrao = {
      titulo: 'Quanto de você encontra espaço nas suas relações?', resumo: 'Reflexões sobre vínculos, limites e os papéis que assumimos para pertencer.'},
     {rotulo: 'Arquétipos & Autoconhecimento', slug: 'quando-compreender-adia-a-experiencia', imagem: {url: '/img/g-sabio.jpg', alt: 'Escultura de um sábio pensativo, do post Arquétipo O Sábio'},
      titulo: 'Quando a busca por compreender se torna uma forma de adiar a experiência?', resumo: 'O arquétipo do Sábio e a relação entre buscar conhecimento, tomar decisões e viver o que se aprende.', emDesenvolvimento: false},
-  ] as {rotulo: string; slug?: string; imagem?: {url: string; alt: string}; titulo: string; resumo?: string; emDesenvolvimento?: boolean}[],
+  ] as {_key?: string; rotulo: string; slug?: string; imagem?: {url: string; alt: string}; titulo: string; resumo?: string; emDesenvolvimento?: boolean}[],
   apresentacao: '',
   fotoAnna: {url: '/img/anna-beatriz.jpg', alt: 'Anna Beatriz, de óculos e cabelos grisalhos, segurando um livro aberto de mitologia'},
   perguntas: [
@@ -26,6 +26,6 @@ export const homePadrao = {
     ['Por que histórias tão antigas continuam fazendo sentido hoje?', 'As formas de viver mudam, e muitas questões humanas atravessam o tempo: pertencimento, autonomia, amor, perda e busca de sentido. Os mitos continuam sendo reinterpretados porque cada época encontra nessas histórias perguntas que também são suas.'],
     ['Preciso conhecer mitologia ou psicologia para acompanhar os conteúdos?', 'Você pode começar pela curiosidade e por uma pergunta da sua própria vida. Os conteúdos apresentam os conceitos de forma acessível e os conectam a situações cotidianas. Cada texto pode ser um ponto de partida para aprofundar o tema no seu ritmo.'],
     ['[Psicoterapia junguiana: pergunta atual do site]', '[Resposta a trazer do site atual.]'],
-  ].map(([pergunta, resposta]) => ({pergunta, resposta})),
+  ].map(([pergunta, resposta]) => ({pergunta, resposta, _key: undefined as string | undefined})),
 }
 export type Home = typeof homePadrao

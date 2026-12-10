@@ -54,7 +54,7 @@ Para regerar o arquivo a partir de `src/data/reserva.ts`: `npx tsx scripts/gerar
 1. Cloudflare → cultverse → Settings → Builds → **Deploy Hooks** → crie um (`sanity`, branch `main`). Copie a URL.
 2. sanity.io/manage → **API** → **Webhooks** → Create:
    - URL: a do deploy hook · Dataset: production · Trigger on: Create, Update, Delete
-   - Filter: `_type in ["conteudo", "palavraChave", "personagem", "acervoDestaques"]`
+   - Filter: `_type in ["conteudo", "palavraChave", "personagem", "acervoDestaques", "paginaInicial", "textosSite", "categoria", "eixo"]`
    - HTTP method: POST. Desmarque *Include drafts*.
 
 ### 5. Posts agendados
@@ -76,9 +76,33 @@ Sem configuração, os formulários respondem "ok" e só registram no log (modo 
 
 cultverse → Settings → Domains & Routes → Add → Custom domain → `cultverse.com.br`. Depois, atualize `SITE_URL` e adicione o domínio nas origens CORS da Sanity.
 
+## Atualização: categorias e eixos editáveis (rodar uma vez)
+
+Depois de puxar esta versão, na pasta do projeto:
+
+```bash
+npx sanity exec scripts/migrar-categorias.ts --with-user-token
+```
+
+Cria as categorias (Ensaio, Nota, Ensaio visual, Vídeo) e os eixos, e liga cada conteúdo a eles. Depois disso, a Anna renomeia ou cria categorias e eixos no painel.
+
+## Modo de edição no site
+
+Quem entra no painel (`/admin`) passa a ver, em qualquer página do site, o botão **Editar esta página** (canto inferior esquerdo). Os textos contornados ficam editáveis ali mesmo; as imagens da home ganham **Trocar imagem**. **Publicar alterações** grava na Sanity e o site se atualiza em ~1 minuto (pelo webhook).
+
+- Textos soltos das páginas ficam em **Textos do site** no painel; apagar um item volta ao texto original.
+- Para marcar um texto novo como editável no código: `<T k="pagina.trecho" tag="p">Texto original</T>`.
+- O login usado é o do painel, guardado no navegador (`auth.loginMethod = 'token'` em `sanity.config.ts`). Depois desta atualização, é preciso **sair e entrar de novo no painel** uma vez.
+
+## Novidades por e-mail (estilo Substack)
+
+- Faixa de assinatura antes do rodapé, página `/novidades` e feed `/rss.xml`.
+- Envio automático: todo dia às 8h, se houver texto novo nas últimas 24h, o Worker cria e dispara uma campanha no Brevo para a lista `newsletter`, com capa, resumo e link de cada texto. Para ligar, em cultverse → Settings → Variables and Secrets: `NEWSLETTER_AUTOMATICA` = `sim`, além de `BREVO_API_KEY`, `BREVO_LISTAS` e `EMAIL_REMETENTE` (remetente verificado no Brevo).
+
 ## O painel
 
-- **Conteúdos:** "Novo ensaio", "Nova nota", "Novo ensaio visual" e "Novo vídeo" já abrem o formulário certo. É uma página só; datas, endereço, SEO e relacionados ficam em "Mais opções".
+- **Conteúdos:** "Novo ensaio", "Nova nota", "Novo ensaio visual" e "Novo vídeo" já abrem com a categoria escolhida. A categoria pode ser trocada ou criada na hora ("Criar").
+- **Categorias e Eixos:** nomes editáveis; cada categoria tem um tipo de página (texto com capa, nota, sequência de imagens ou vídeo). É uma página só; datas, endereço, SEO e relacionados ficam em "Mais opções".
 - **Página inicial:** título, palavra em destaque, texto de apoio, imagem da abertura, os 4 cards de "Novas perspectivas", apresentação e foto da Anna e perguntas frequentes. Campo vazio = o site usa o texto padrão (`src/data/home.ts`).
 - **Destaques do acervo:** os 3 conteúdos do carrossel de /conteudos.
 - O painel está em português e com as cores da cultVERSE.

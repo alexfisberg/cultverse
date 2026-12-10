@@ -5,7 +5,7 @@ import {schemaTypes} from './studio/schemaTypes'
 import {structure} from './studio/structure'
 
 // Documentos únicos: aparecem no menu, mas não podem ser criados, duplicados ou apagados.
-const UNICOS = new Set(['paginaInicial', 'acervoDestaques'])
+const UNICOS = new Set(['paginaInicial', 'acervoDestaques', 'textosSite'])
 
 // Cores da cultVERSE no painel
 const tema = buildLegacyTheme({
@@ -30,11 +30,12 @@ const tema = buildLegacyTheme({
   '--focus-color': '#6D2831',
 })
 
+// Atalhos de criação: já abrem com a categoria padrão escolhida (a Anna pode trocar)
 const FORMATO_NOVO = [
-  {id: 'conteudo-ensaio', title: 'Novo ensaio', formato: 'ensaio'},
-  {id: 'conteudo-nota', title: 'Nova nota', formato: 'nota'},
-  {id: 'conteudo-visual', title: 'Novo ensaio visual', formato: 'visual'},
-  {id: 'conteudo-video', title: 'Novo vídeo', formato: 'video'},
+  {id: 'conteudo-ensaio', title: 'Novo ensaio', categoria: 'categoria-ensaio'},
+  {id: 'conteudo-nota', title: 'Nova nota', categoria: 'categoria-nota'},
+  {id: 'conteudo-visual', title: 'Novo ensaio visual', categoria: 'categoria-visual'},
+  {id: 'conteudo-video', title: 'Novo vídeo', categoria: 'categoria-video'},
 ]
 
 export default defineConfig({
@@ -43,13 +44,15 @@ export default defineConfig({
   projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID || '9l6j8whf',
   dataset: 'production',
   theme: tema,
+  // Login guardado no navegador: permite o modo de edição no próprio site (mesmo endereço)
+  auth: {loginMethod: 'token'},
   plugins: [structureTool({structure, title: 'Painel'}), ptBRLocale()],
   schema: {
     types: schemaTypes,
     // "Novo ensaio", "Nova nota"... já abre o formulário com o formato certo
     templates: (anteriores) => [
       ...anteriores.filter((t) => !UNICOS.has(t.schemaType) && t.schemaType !== 'conteudo'),
-      ...FORMATO_NOVO.map((f) => ({id: f.id, title: f.title, schemaType: 'conteudo', value: {formato: f.formato}})),
+      ...FORMATO_NOVO.map((f) => ({id: f.id, title: f.title, schemaType: 'conteudo', value: {categoria: {_type: 'reference', _ref: f.categoria}}})),
     ],
   },
   document: {
