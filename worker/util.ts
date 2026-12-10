@@ -1,5 +1,9 @@
-// Utilitários compartilhados pelas funções de formulário (Cloudflare Pages Functions).
-export interface Env { BREVO_API_KEY?: string; BREVO_LISTAS?: string; EMAIL_CONTATO?: string; EMAIL_REMETENTE?: string }
+// Utilitários compartilhados pelos formulários do Worker.
+export interface Env {
+  ASSETS: Fetcher
+  BREVO_API_KEY?: string; BREVO_LISTAS?: string; EMAIL_CONTATO?: string; EMAIL_REMETENTE?: string
+  DEPLOY_HOOK_URL?: string; SANITY_PROJECT_ID?: string
+}
 
 export const json = (dados: unknown, status = 200) =>
   new Response(JSON.stringify(dados), {status, headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'}})

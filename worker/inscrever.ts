@@ -1,11 +1,11 @@
 // POST /api/inscrever  {email, site (isca), lista, extra}
 // Com BREVO_API_KEY configurada, cria/atualiza o contato na lista certa do Brevo.
 // Sem a chave (fase de testes), só registra no log e responde ok.
-import {type Env, json, emailValido, lerJson, mesmaOrigem, brevo} from './_util'
+import {type Env, json, emailValido, lerJson, mesmaOrigem, brevo} from './util'
 
 const LISTAS = ['newsletter', 'codigo-arcana', 'clube', 'questionario']
 
-export const onRequestPost: PagesFunction<Env> = async ({request, env}) => {
+export async function inscrever(request: Request, env: Env): Promise<Response> {
   if (!mesmaOrigem(request)) return json({ok: false}, 403)
   const d = await lerJson(request)
   if (!d) return json({ok: false, erro: 'formato'}, 400)

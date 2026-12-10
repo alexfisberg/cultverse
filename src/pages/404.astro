@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro'
+import Botao from '../components/Botao.astro'
+import Fio from '../components/Fio.astro'
+---
+<Base titulo="Página não encontrada">
+  <section class="wrap pilha" style="gap: 24px; padding-top: 120px; padding-bottom: 140px; max-width: 760px">
+    <h1 style="font-size: clamp(44px, 5.6vw, 72px); line-height: 1.03">Este caminho não leva a lugar nenhum.</h1>
+    <p class="apoio" style="font-size: 19px">A página pode ter mudado de endereço. Volte ao início ou procure no acervo.</p>
+    <div class="acoes"><Botao href="/">Voltar ao início</Botao><Fio href="/conteudos">Ver o acervo</Fio></div>
+  </section>
+</Base>

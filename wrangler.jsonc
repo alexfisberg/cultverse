@@ -1,0 +1,19 @@
+{
+  // Worker único: site estático (dist/), formulários (/api/*) e publicação agendada.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cultverse",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true },
+  // Todo dia às 09:05 UTC (06:05 em São Paulo)
+  "triggers": { "crons": ["5 9 * * *"] },
+  // Segredos (Settings > Variables and Secrets): BREVO_API_KEY, DEPLOY_HOOK_URL.
+  // Variáveis: BREVO_LISTAS, EMAIL_CONTATO, EMAIL_REMETENTE.
+  "keep_vars": true
+}

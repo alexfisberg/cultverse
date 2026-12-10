@@ -1,11 +1,11 @@
 // POST /api/contato  {nome, email, whatsapp, assunto, mensagem, site (isca), consentimento}
 // Com BREVO_API_KEY, envia a mensagem para EMAIL_CONTATO (a Anna) via e-mail transacional do Brevo.
-import {type Env, json, emailValido, lerJson, mesmaOrigem, brevo} from './_util'
+import {type Env, json, emailValido, lerJson, mesmaOrigem, brevo} from './util'
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]!)
 const corta = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 
-export const onRequestPost: PagesFunction<Env> = async ({request, env}) => {
+export async function contato(request: Request, env: Env): Promise<Response> {
   if (!mesmaOrigem(request)) return json({ok: false}, 403)
   const d = await lerJson(request)
   if (!d) return json({ok: false, erro: 'formato'}, 400)
