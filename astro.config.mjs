@@ -7,7 +7,7 @@ import react from '@astrojs/react'
 const projectId = process.env.PUBLIC_SANITY_PROJECT_ID || '9l6j8whf'
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://cultverse.pages.dev',
+  site: process.env.SITE_URL || 'https://cultverse.alexfisberg.workers.dev',
   output: 'static',
   trailingSlash: 'ignore',
   integrations: [

@@ -28,7 +28,7 @@ npm run dev        # http://localhost:4321  ·  painel em http://localhost:4321/
 O projeto `cultverse` já está ligado ao repositório. Em **Workers & Pages → cultverse → Settings → Builds**:
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy` (padrão)
-- Variáveis de build: `PUBLIC_SANITY_PROJECT_ID` = `9l6j8whf`, `NODE_VERSION` = `22`, `SITE_URL` = endereço do site
+- Variáveis de build: `PUBLIC_SANITY_PROJECT_ID` = `9l6j8whf`, `NODE_VERSION` = `22`, `SITE_URL` = endereço do site (padrão: https://cultverse.alexfisberg.workers.dev)
 
 Cada push na branch `main` gera um build. O site fica em `https://cultverse.<sua-conta>.workers.dev`.
 
