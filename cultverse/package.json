@@ -1,0 +1,31 @@
+{
+  "name": "cultverse-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "seed": "sanity dataset import seed/seed.ndjson production --missing"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@sanity/astro": "^4.1.2",
+    "@sanity/client": "^8.18.0",
+    "@sanity/image-url": "^2.2.0",
+    "@sanity/vision": "^7.0.0",
+    "astro": "^7.5.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-is": "^19",
+    "sanity": "^7.0.0",
+    "styled-components": "^6"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261208.1",
+    "tsx": "^4.23.15",
+    "wrangler": "^4.172.1"
+  }
+}

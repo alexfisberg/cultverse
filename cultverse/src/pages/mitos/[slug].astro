@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro'
+import Cartao from '../../components/Cartao.astro'
+import Fio from '../../components/Fio.astro'
+import {acervo, moldura, type Termo} from '../../lib/conteudo'
+
+export async function getStaticPaths() {
+  const {personagens} = await acervo()
+  return personagens.map((p) => ({params: {slug: p.slug}, props: {p}}))
+}
+const {p} = Astro.props as {p: Termo}
+const {conteudos, personagens} = await acervo()
+const lista = conteudos.filter((c) => c.personagens.some((x) => x.slug === p.slug))
+---
+<Base titulo={p.nome} descricao={p.resumo || `${p.nome}${p.simboliza ? ': ' + p.simboliza : ''}. Mitos e personagens na cultVERSE.`}>
+  <section class="wrap pilha" style="gap: 20px; padding-top: 80px; padding-bottom: 48px; max-width: 900px">
+    <p class="rotulo vinho">Mitos e personagens{p.tradicao && ` · Tradição ${p.tradicao.toLowerCase()}`}</p>
+    <h1 style="font-size: clamp(48px, 6vw, 84px); line-height: 1">{p.nome}</h1>
+    {p.simboliza && <p style="font-family: var(--serif); font-weight: 600; font-size: 26px; color: var(--wine)">{p.simboliza}</p>}
+    {p.resumo ? <p class="apoio" style="font-size: 19px">{p.resumo}</p> : <p class="pendente">[Resumo do mito a definir pela Anna, pelo painel.]</p>}
+  </section>
+  <section class="secao"><div class="wrap pilha" style="gap: 48px">
+    {lista.length ? (
+      <div class="grade" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px">
+        {lista.map((c, i) => <Cartao c={c} moldura={moldura(c, i)} giro={i % 2 ? 1 : -1} />)}
+      </div>
+    ) : <p class="apoio">Ainda não há conteúdos sobre {p.nome}.</p>}
+    <div class="pilha"><p class="apoio" style="font-size: 14px">Outros mitos</p><div class="nuvem">{personagens.filter((x) => x.slug !== p.slug).map((x) => <a href={`/mitos/${x.slug}`}>{x.nome}</a>)}</div></div>
+    <Fio href="/conteudos" tinta>Voltar ao acervo</Fio>
+  </div></section>
+</Base>

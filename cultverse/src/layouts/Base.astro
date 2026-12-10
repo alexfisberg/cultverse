@@ -1,0 +1,64 @@
+---
+import '@fontsource/cormorant-garamond/latin-400.css'
+import '@fontsource/cormorant-garamond/latin-400-italic.css'
+import '@fontsource/cormorant-garamond/latin-600.css'
+import '@fontsource/dm-sans/latin-400.css'
+import '@fontsource/dm-sans/latin-500.css'
+import '../styles/global.css'
+import Botao from '../components/Botao.astro'
+import {whatsapp, INSTAGRAM} from '../lib/icones'
+interface Props { titulo?: string; descricao?: string; imagem?: string; atual?: string }
+const {titulo, descricao = 'Mitos e símbolos para compreender o que você vive. Conteúdos sobre mitologia, símbolos e arquétipos ligados ao autoconhecimento e à vida cotidiana.', imagem = '/img/colagem.jpg', atual = ''} = Astro.props
+const tituloFinal = titulo ? `${titulo} · cultVERSE` : 'cultVERSE · Mitos e símbolos para compreender o que você vive'
+const urlImagem = new URL(imagem, Astro.site).toString()
+const menu = [
+  ['Conteúdos', '/conteudos'], ['Caminhos', '/#caminhos'], ['Código Arcana', '/codigo-arcana'], ['Sobre', '/#sobre'],
+]
+---
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{tituloFinal}</title>
+<meta name="description" content={descricao} />
+<link rel="icon" href="/favicon.png" type="image/png" />
+<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+<meta property="og:title" content={tituloFinal} />
+<meta property="og:description" content={descricao} />
+<meta property="og:image" content={urlImagem} />
+<meta property="og:locale" content="pt_BR" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<a href="#principal" class="sr-only">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="wrap">
+    <a href="/" class="marca" aria-label="cultVERSE — início"><img src="/img/logo.png" alt="cultVERSE" width="79" height="52" /></a>
+    <button class="menu-botao" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+    <nav id="menu" class="menu" aria-label="Principal">
+      {menu.map(([nome, href]) => <a href={href} aria-current={atual === href ? 'page' : undefined}>{nome}</a>)}
+      <a href="/por-onde-comecar" class="destaque" aria-current={atual === '/por-onde-comecar' ? 'page' : undefined}>Por onde começar?</a>
+      <Botao href={whatsapp('Olá, Anna! Vim pelo site da cultVERSE.')} pequeno externo>Falar com Anna</Botao>
+    </nav>
+  </div>
+</header>
+<main id="principal"><slot /></main>
+<footer class="rodape">
+  <div class="wrap">
+    <img src="/img/logo.png" alt="cultVERSE" width="97" height="64" />
+    <nav aria-label="Redes e contato">
+      <a href={INSTAGRAM} target="_blank" rel="noopener">Instagram ↗</a>
+      <a href="https://substack.com/@cultverse" target="_blank" rel="noopener">Substack ↗</a>
+      <a href={whatsapp('Olá, Anna! Vim pelo site da cultVERSE.')} target="_blank" rel="noopener">WhatsApp ↗</a>
+      <a href="/privacidade" style="color: var(--muted)">Privacidade</a>
+    </nav>
+    <p style="font-size: 13px; color: var(--muted)">© cultVERSE</p>
+  </div>
+</footer>
+<script>
+  const b = document.querySelector('.menu-botao'), m = document.getElementById('menu')
+  b?.addEventListener('click', () => { const aberto = m!.classList.toggle('aberto'); b.setAttribute('aria-expanded', String(aberto)); b.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu') })
+</script>
+</body>
+</html>

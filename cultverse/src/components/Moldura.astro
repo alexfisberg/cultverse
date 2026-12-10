@@ -1,0 +1,18 @@
+---
+// Moldura de carta de tarô: carta, estrelas, portal, sol ou escura.
+import {estrela, luas, ponto, raios, poeira} from '../lib/icones'
+interface Props { tipo?: 'carta' | 'estrelas' | 'portal' | 'sol' | 'escura'; giro?: number; class?: string; style?: string; tag?: string }
+const {tipo = 'carta', giro = 0, class: cls = '', style = '', tag = 'div'} = Astro.props
+const classe = {carta: 'carta', estrelas: 'carta', portal: 'carta portal', sol: 'carta sol', escura: 'carta escura'}[tipo]
+const e = estrela()
+let orn = ''
+if (tipo === 'sol') orn = `<span class="orn raios-tr">${raios()}</span><span class="orn raios-bl">${raios(true)}</span><span class="orn poeira">${poeira}</span><span class="orn br">${e}</span>`
+else {
+  orn = `<span class="orn tl">${e}</span><span class="orn tr">${e}</span><span class="orn bl">${e}</span><span class="orn br">${e}</span>`
+  if (tipo === 'carta' || tipo === 'escura') orn += `<span class="orn mt">${luas()}</span><span class="orn mb">${luas()}</span><span class="orn ml">${ponto}</span><span class="orn mr">${ponto}</span>`
+  if (tipo === 'portal') orn += `<span class="orn mt">${luas()}</span>`
+}
+const Tag = tag as any
+const estilo = [giro ? `transform: rotate(${giro}deg)` : '', style].filter(Boolean).join('; ')
+---
+<Tag class={`${classe} ${giro ? 'girada' : ''} ${cls}`} style={estilo || undefined}><Fragment set:html={orn} /><slot /></Tag>

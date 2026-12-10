@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro'
+import Moldura from '../components/Moldura.astro'
+import Botao from '../components/Botao.astro'
+import Fio from '../components/Fio.astro'
+import FormInscricao from '../components/FormInscricao.astro'
+import {acervo} from '../lib/conteudo'
+import {whatsapp, luas} from '../lib/icones'
+
+// Cada opção soma pontos para um caminho: ler (conteúdos), estudar (Código Arcana / cursos), conversar (atendimento).
+const perguntas = [
+  {q: 'O que trouxe você até aqui?', o: [
+    ['Curiosidade por mitos e símbolos', {ler: 2, estudar: 1}],
+    ['Quero entender melhor um padrão que se repete na minha vida', {conversar: 2, estudar: 1}],
+    ['Quero estudar arquétipos com mais profundidade', {estudar: 3}],
+    ['Estou atravessando um momento difícil', {conversar: 3}],
+  ]},
+  {q: 'Qual tema chama mais a sua atenção agora?', o: [
+    ['Arquétipos: o que move minhas escolhas', {estudar: 1, eixo: 'arquetipos'}],
+    ['Mitos e ciclos: as histórias por trás do que vivo', {ler: 1, eixo: 'mitos-ciclos'}],
+    ['Psique e sombra: o que ainda não consigo nomear', {conversar: 1, eixo: 'psique-sombra'}],
+  ]},
+  {q: 'Como você prefere percorrer esse caminho?', o: [
+    ['No meu ritmo, lendo e assistindo', {ler: 3}],
+    ['Com uma estrutura de estudo e exercícios', {estudar: 3}],
+    ['Em conversa, com acompanhamento individual', {conversar: 3}],
+  ]},
+  {q: 'Quanto tempo você quer dedicar a isso?', o: [
+    ['Alguns minutos por semana', {ler: 2}],
+    ['Algumas horas por mês', {estudar: 2}],
+    ['Um encontro regular', {conversar: 2}],
+  ]},
+] as const
+const {conteudos} = await acervo()
+const sugestoes = Object.fromEntries(['arquetipos', 'mitos-ciclos', 'psique-sombra'].map((e) => {
+  const c = conteudos.find((x) => x.eixo === e && x.formato !== 'nota') || conteudos[0]
+  return [e, c ? {titulo: c.titulo, slug: c.slug} : null]
+}))
+---
+<Base titulo="Por onde começar?" atual="/por-onde-comecar" descricao="Quatro perguntas para encontrar o seu próximo passo na cultVERSE.">
+  <section class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 64px; padding-top: 80px; padding-bottom: 96px; align-items: start">
+    <div class="pilha quiz" style="gap: 8px" id="quiz" data-sugestoes={JSON.stringify(sugestoes)}>
+      <div class="progresso" aria-hidden="true"><span style="width: 0%"></span></div>
+      <div class="passo" data-passo="intro">
+        <h1 tabindex="-1" style="font-size: clamp(40px, 5vw, 64px); line-height: 1.05">Por onde começar?</h1>
+        <p class="apoio" style="font-size: 19px; margin: 20px 0 32px">Quatro perguntas para encontrar o seu próximo passo: um conteúdo para ler, uma proposta de estudo ou uma conversa. Leva dois minutos e não pede cadastro.</p>
+        <Botao tipo="lua" class="comecar">Começar</Botao>
+      </div>
+      {perguntas.map((p, i) => (
+        <fieldset class="passo" data-passo={i} hidden style="border: 0; padding: 0; margin: 0">
+          <legend class="rotulo vinho" style="padding: 0">Pergunta {i + 1} de {perguntas.length}</legend>
+          <h2 tabindex="-1" style="font-size: clamp(30px, 3.4vw, 42px); line-height: 1.12; margin-top: 12px">{p.q}</h2>
+          <div class="opcoes">{p.o.map(([texto, pts]) => <button type="button" data-pontos={JSON.stringify(pts)}>{texto}</button>)}</div>
+          {i > 0 && <button type="button" class="voltar">← Voltar</button>}
+        </fieldset>
+      ))}
+      <div class="passo" data-passo="resultado" hidden aria-live="polite">
+        <p class="rotulo vinho">Seu próximo passo</p>
+        <h2 tabindex="-1" class="res-titulo" style="font-size: clamp(34px, 4vw, 50px); line-height: 1.08; margin: 12px 0 18px"></h2>
+        <p class="apoio res-texto" style="font-size: 18px"></p>
+        <div class="acoes res-acoes" style="margin-top: 28px"></div>
+        <div class="caixa" style="margin-top: 48px">
+          <p style="font-family: var(--serif); font-weight: 600; font-size: 26px">Quer receber conteúdos ligados a esse caminho?</p>
+          <FormInscricao lista="questionario" id="f-quiz" />
+        </div>
+        <button type="button" class="refazer" style="margin-top: 24px">Refazer as perguntas</button>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: center; padding: 24px">
+      <Moldura tipo="estrelas" giro={2} style="max-width: 380px; width: 100%">
+        <img class="miolo" src="/img/g-chave.jpg" alt="Ilustração de uma chave antiga" style="aspect-ratio: 4 / 5" />
+      </Moldura>
+    </div>
+  </section>
+</Base>
+
+<script define:vars={{lua: luas(42), wa: whatsapp('Olá, Anna! Fiz o "Por onde começar?" no site e gostaria de conversar sobre o atendimento.')}}>
+  const raiz = document.getElementById('quiz')
+  const sug = JSON.parse(raiz.dataset.sugestoes)
+  const passos = [...raiz.querySelectorAll('.passo')]
+  const total = passos.length - 2
+  let respostas = []
+  const ir = (nome) => {
+    passos.forEach((p) => (p.hidden = p.dataset.passo !== String(nome)))
+    const n = nome === 'intro' ? 0 : nome === 'resultado' ? total : Number(nome)
+    raiz.querySelector('.progresso span').style.width = (n / total) * 100 + '%'
+    const alvo = passos.find((p) => p.dataset.passo === String(nome))
+    alvo.querySelector('h1, h2')?.focus({preventScroll: true})
+  }
+  raiz.querySelector('.comecar').addEventListener('click', (e) => { e.preventDefault(); respostas = []; ir(0) })
+  raiz.querySelectorAll('.opcoes button').forEach((b) => b.addEventListener('click', () => {
+    const i = Number(b.closest('.passo').dataset.passo)
+    respostas[i] = JSON.parse(b.dataset.pontos)
+    i + 1 < total ? ir(i + 1) : resultado()
+  }))
+  raiz.querySelectorAll('.voltar').forEach((b) => b.addEventListener('click', () => ir(Number(b.closest('.passo').dataset.passo) - 1)))
+  raiz.querySelector('.refazer').addEventListener('click', () => { respostas = []; ir(0) })
+  const lnk = (href, texto, classe, externo) => `<a class="btn ${classe === 'claro' ? 'claro estrelado' : classe === 'carta' ? 'estrelado' : classe}" href="${href}"${externo ? ' target="_blank" rel="noopener"' : ''}>${classe === 'lua' ? lua : ''}${texto}</a>`
+  function resultado() {
+    const soma = {ler: 0, estudar: 0, conversar: 0}; let eixo = 'mitos-ciclos'
+    for (const r of respostas) for (const [k, v] of Object.entries(r)) k === 'eixo' ? (eixo = v) : (soma[k] += v)
+    const caminho = Object.entries(soma).sort((a, b) => b[1] - a[1])[0][0]
+    const s = sug[eixo]
+    const R = {
+      ler: ['Comece pelo acervo, no seu ritmo.', 'Os conteúdos da cultVERSE apresentam mitos, símbolos e arquétipos de forma acessível e ligados ao cotidiano. Uma boa porta de entrada:',
+        (s ? lnk('/conteudos/' + s.slug, s.titulo, 'carta') : '') + lnk('/conteudos?eixo=' + eixo, 'Ver o acervo', 'claro')],
+      estudar: ['Aprofunde com uma estrutura de estudo.', 'O Código Arcana organiza o estudo dos arquétipos em um percurso com começo, meio e fim. Ele está em preparação: entre na lista de espera para saber primeiro.',
+        lnk('/codigo-arcana', 'Conhecer o Código Arcana', 'lua') + (s ? lnk('/conteudos/' + s.slug, 'Ler enquanto isso', 'claro') : '')],
+      conversar: ['Uma conversa pode ser o melhor começo.', 'A Anna Beatriz atende em psicoterapia junguiana e no percurso de arquétipos. Uma primeira conversa ajuda a entender qual formato faz sentido para você.',
+        lnk(wa, 'Falar com Anna', 'carta', true) + lnk('/#sobre', 'Conhecer a Anna', 'claro')],
+    }[caminho]
+    const box = passos.at(-1)
+    box.querySelector('.res-titulo').textContent = R[0]
+    box.querySelector('.res-texto').textContent = R[1]
+    box.querySelector('.res-acoes').innerHTML = R[2]
+    box.querySelector('form.form-lista').dataset.extra = caminho + ' · ' + eixo
+    ir('resultado')
+  }
+</script>
+<style>
+  .voltar, .refazer { background: none; border: 0; padding: 10px 0; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; align-self: flex-start; margin-top: 18px; }
+  .passo h1:focus, .passo h2:focus { outline: none; }
+</style>

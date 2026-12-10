@@ -1,0 +1,224 @@
+---
+import Base from '../layouts/Base.astro'
+import Moldura from '../components/Moldura.astro'
+import Botao from '../components/Botao.astro'
+import Fio from '../components/Fio.astro'
+import Cartao from '../components/Cartao.astro'
+import FormInscricao from '../components/FormInscricao.astro'
+import {acervo} from '../lib/conteudo'
+import {whatsapp, INSTAGRAM} from '../lib/icones'
+
+const {conteudos} = await acervo()
+const comImagem = conteudos.filter((c) => c.formato !== 'nota')
+const destaquesHome = [...comImagem.filter((c) => c.destaqueHome), ...comImagem.filter((c) => !c.destaqueHome)].slice(0, 4)
+const molduras = ['portal', 'sol', 'estrelas', 'sol']
+const giros = [-1.4, 1.2, -0.8, 1.6]
+
+const temas = ['Jornadas & Mitos', 'Código Arcana', 'Autoconhecimento & Transformação', 'Psicologia & Vida Cotidiana', 'Interpretação Simbólica', 'Arquétipos & Inconsciente']
+const perguntas = [
+  {eixo: 'mitos-ciclos', rotulo: 'Eixo · Mitos & Ciclos', texto: 'Que histórias antigas continuam vivendo silenciosamente dentro das suas escolhas de hoje?', nota: 'Olhar para o mito pessoal permite distinguir o que é herança do que é caminho próprio.'},
+  {eixo: 'psique-sombra', rotulo: 'Eixo · Psique & Sombra', texto: 'O que um símbolo consegue dizer quando as suas palavras habituais ainda não dão conta?', nota: 'Imagens, sonhos e incômodos sutis costumam ser cartas enviadas pelo inconsciente.'},
+  {eixo: 'arquetipos', rotulo: 'Eixo · Arquétipos', texto: 'O que move suas escolhas sem que você perceba?', nota: 'Observe o que se repete nas suas decisões: quais desejos, receios e necessidades costumam orientar você?'},
+]
+const faq = [
+  ['Qual é a diferença entre um olhar objetivo e um olhar simbólico?', 'O olhar objetivo identifica fatos, características e funções. O olhar simbólico investiga os sentidos que algo pode ganhar na nossa experiência. Uma chave abre uma porta e também pode representar acesso, descoberta ou responsabilidade. Os dois olhares se complementam e ampliam nossa compreensão.'],
+  ['O que os mitos têm a ver com a minha vida?', 'Os mitos dão forma a experiências humanas como amar, perder, escolher, disputar e recomeçar. Ao acompanhar essas histórias, podemos reconhecer nossos próprios conflitos e encontrar perspectivas para compreender o que estamos vivendo.'],
+  ['Por que os deuses e os heróis dos mitos são tão imperfeitos?', 'Em muitas narrativas, eles sentem ciúme, medo, orgulho e desejo. Erram, enfrentam consequências e revelam contradições que também reconhecemos em nós. Essas imperfeições os tornam próximos, vivos e inspiradores: suas histórias permitem refletir sobre nossas forças, nossos limites e nossas possibilidades de transformação.'],
+  ['Como os símbolos podem ampliar minha percepção?', 'Um símbolo reúne sentidos que vão além do que percebemos à primeira vista. Explorar uma imagem, um objeto ou uma cena pode nos ajudar a reconhecer sentimentos e relações que ainda não conseguimos nomear. Assim, aspectos antes despercebidos ganham espaço e abrem novas formas de compreender a experiência.'],
+  ['Por que histórias tão antigas continuam fazendo sentido hoje?', 'As formas de viver mudam, e muitas questões humanas atravessam o tempo: pertencimento, autonomia, amor, perda e busca de sentido. Os mitos continuam sendo reinterpretados porque cada época encontra nessas histórias perguntas que também são suas.'],
+  ['Preciso conhecer mitologia ou psicologia para acompanhar os conteúdos?', 'Você pode começar pela curiosidade e por uma pergunta da sua própria vida. Os conteúdos apresentam os conceitos de forma acessível e os conectam a situações cotidianas. Cada texto pode ser um ponto de partida para aprofundar o tema no seu ritmo.'],
+  ['[Psicoterapia junguiana: pergunta atual do site]', '[Resposta a trazer do site atual.]'],
+]
+const posts = [
+  ['/img/p-cuidador.jpg', 'Post: Arquétipo Cuidador'], ['/img/g-hermes.jpg', 'Post: Hermès, o mito por trás da marca'], ['/img/g-sabio.jpg', 'Post: Arquétipo O Sábio'],
+  ['/img/g-chave.jpg', 'Post: Chave, símbolo de dupla função'], ['/img/g-orfeu.jpg', 'Post: Orfeu e Eurídice'], ['/img/g-sereias.jpg', 'Post: Sereias, o que elas simbolizam'],
+]
+---
+<Base atual="/">
+  <section class="wrap abertura">
+    <div class="pilha" style="gap: 28px">
+      <h1>Mitos e símbolos para compreender o que você vive.</h1>
+      <p class="pendente" style="max-width: 520px">[Texto de apoio a definir pela Anna. Apresenta a cultVERSE como casa de conteúdos sobre mitologia, símbolos e arquétipos, ligados ao autoconhecimento e à vida cotidiana.]</p>
+      <div class="acoes"><Botao href="/conteudos">Explorar conteúdos</Botao><Fio href="/por-onde-comecar">Por onde começar?</Fio></div>
+    </div>
+    <div style="display: flex; justify-content: center; padding: 24px">
+      <Moldura tipo="carta" giro={-2.2} tag="figure" style="margin: 0; padding: 30px 30px 26px; max-width: 460px; width: 100%">
+        <img class="miolo" src="/img/colagem.jpg" alt="Colagem: perfil de mulher de olhos fechados, sol, lua, espelho oval, folhas vinho, coruja e labirinto dourado" width="438" height="486" />
+        <figcaption class="legenda">o símbolo não dá uma resposta pronta.</figcaption>
+      </Moldura>
+    </div>
+  </section>
+
+  <div class="faixa" aria-label="Temas da cultVERSE">
+    <div class="trilho">
+      {[0, 1].map((n) => temas.map((t) => <><span aria-hidden={n ? 'true' : undefined}>{t}</span><span class="estrela" aria-hidden="true">✦</span></>))}
+    </div>
+  </div>
+
+  <section class="ponte"><p>Entre o que você vive e o que ainda não consegue nomear.</p></section>
+
+  <section id="caminhos" class="secao"><div class="wrap pilha" style="gap: 48px">
+    <div class="pilha" style="max-width: 760px">
+      <h2 class="titulo-secao">Três caminhos para ampliar seu olhar sobre si.</h2>
+      <p class="apoio">Arquétipos, mitos e psicologia: escolha por onde começar a explorar conteúdos, conhecer propostas de estudo ou encontrar um acompanhamento personalizado.</p>
+    </div>
+    <div class="grade" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px">
+      <article class="caminho">
+        <h3>Arquétipos &amp; Código Arcana</h3>
+        <p style="font-size: 15px">Um percurso personalizado de autoconhecimento pela linguagem dos arquétipos, guiado pela estrutura do Código Arcana. Uma oportunidade para investigar padrões, reconhecer recursos pessoais e compreender as escolhas e os desafios do seu momento.</p>
+        <ul><li>Encontros com duração e objetivos definidos</li><li>Mapeamento simbólico de capacidades, talentos, dificuldades e possibilidades de desenvolvimento</li><li>Abordagem reflexiva focada em consciência e tomada de decisão</li></ul>
+        <div class="links"><Fio href={whatsapp('Olá, Anna! Quero conhecer o percurso de arquétipos.')} externo>Conhecer o percurso</Fio><Fio href="/codigo-arcana">Imersão no Código Arcana <span class="selo">lista de espera</span></Fio></div>
+      </article>
+      <article class="caminho">
+        <h3>Mitos &amp; Simbolismo</h3>
+        <p style="font-size: 15px">Mitos, imagens e histórias oferecem perspectivas para compreender o que vivemos. Um espaço para explorar seus significados e suas relações com os desafios, os vínculos e as transformações da vida cotidiana.</p>
+        <ul><li>Conteúdos para conhecer mitos e aprofundar a compreensão dos símbolos</li><li>Cursos e encontros que conectam essas narrativas à experiência pessoal</li><li>Clube de Mitologia: leitura, conversa e reflexão compartilhada <span class="selo" style="border: 0; padding: 0">· em preparação</span></li></ul>
+        <div class="links"><Fio href="/conteudos?eixo=mitos-ciclos">Explorar mitos e símbolos</Fio><Fio href="/por-onde-comecar">Conhecer cursos e encontros</Fio></div>
+      </article>
+      <article class="caminho">
+        <h3>Psicologia &amp; Vida Cotidiana</h3>
+        <p style="font-size: 15px">Um espaço para refletir sobre comportamento, relacionamentos e formas de se expressar. Conteúdos orientados pela Psicologia Analítica para compreender padrões e ampliar a consciência sobre si e suas relações.</p>
+        <ul><li>Artigos sobre emoções, vínculos, conflitos e desenvolvimento pessoal</li><li>Reflexões sobre conceitos junguianos e suas manifestações no cotidiano</li><li>Possibilidade de acompanhamento individual em psicoterapia junguiana</li></ul>
+        <div class="links"><Fio href="/conteudos?eixo=psique-sombra">Explorar conteúdos de psicologia</Fio><Fio href="#sobre">Conhecer o atendimento</Fio></div>
+      </article>
+    </div>
+  </div></section>
+
+  <section id="reflexoes" class="secao"><div class="wrap pilha" style="gap: 40px">
+    <div class="pilha" style="max-width: 760px">
+      <h2 class="titulo-secao">Toda travessia começa por uma pergunta.</h2>
+      <p class="apoio">Uma pergunta pode revelar padrões, ampliar perspectivas e ajudar a compreender o que você vive. Escolha um tema ou descubra uma pergunta para explorar seu momento.</p>
+    </div>
+    <div class="filtros" role="group" aria-label="Filtrar por eixo" id="filtro-eixo">
+      <button class="pilula" data-eixo="todos" aria-pressed="true">Todos os eixos</button>
+      <button class="pilula" data-eixo="arquetipos" aria-pressed="false">Arquétipos</button>
+      <button class="pilula" data-eixo="mitos-ciclos" aria-pressed="false">Mitos &amp; Ciclos</button>
+      <button class="pilula" data-eixo="psique-sombra" aria-pressed="false">Psique &amp; Sombra</button>
+    </div>
+    <div class="grade" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))">
+      {perguntas.map((q) => (
+        <article class="pergunta" data-eixo={q.eixo}>
+          <p class="rotulo vinho">{q.rotulo}</p><h3>{q.texto}</h3><p class="apoio" style="font-size: 15px">{q.nota}</p>
+          <Fio href={`/conteudos?eixo=${q.eixo}`} class="sozinho">Aprofundar este tema</Fio>
+        </article>
+      ))}
+    </div>
+  </div></section>
+
+  <section id="conteudos" class="secao"><div class="wrap pilha" style="gap: 48px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px">
+      <div class="pilha" style="max-width: 720px">
+        <h2 class="titulo-secao">Novas perspectivas sobre o que você vive</h2>
+        <p class="apoio">Explore textos e reflexões sobre símbolos, mitos, arquétipos e psicologia. Diferentes perspectivas para compreender suas experiências, reconhecer padrões e ampliar suas possibilidades de escolha.</p>
+      </div>
+      <Fio href="/conteudos" tinta>Ver todo o acervo</Fio>
+    </div>
+    <div class="grade" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 36px">
+      {destaquesHome.map((c, i) => <Cartao c={c} moldura={molduras[i]} giro={giros[i]} />)}
+    </div>
+  </div></section>
+
+  <section id="comecar" class="secao"><div class="wrap captura">
+    <div class="caixa vinho">
+      <h2 style="font-size: clamp(32px, 3.4vw, 44px); line-height: 1.08">Quatro perguntas para encontrar o seu próximo passo.</h2>
+      <p class="apoio">Um conteúdo para ler, uma proposta de estudo ou uma conversa. Leva dois minutos e não pede cadastro.</p>
+      <div><Botao href="/por-onde-comecar" tipo="lua">Começar</Botao></div>
+    </div>
+    <div class="caixa">
+      <h2 style="font-size: clamp(28px, 3vw, 38px); line-height: 1.1">Receba cada nova reflexão por e-mail.</h2>
+      <FormInscricao lista="newsletter" />
+    </div>
+  </div></section>
+
+  <section id="sobre" class="secao"><div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 64px; align-items: center">
+    <div style="display: flex; justify-content: center; padding: 16px">
+      <Moldura tipo="carta" giro={1.8} style="padding: 30px; width: 100%; max-width: 400px">
+        <img class="miolo" src="/img/anna-beatriz.jpg" alt="Anna Beatriz, de óculos e cabelos grisalhos, segurando um livro aberto de mitologia" style="aspect-ratio: 4 / 5" loading="lazy" />
+      </Moldura>
+    </div>
+    <div class="pilha" style="gap: 20px">
+      <h2 class="titulo-secao">Anna Beatriz</h2>
+      <p style="font-size: 14px; color: var(--wine)">Psicoterapia junguiana · CRP [número]</p>
+      <p class="pendente">[Apresentação da Anna e convite para a psicoterapia: texto a definir pela Anna.]</p>
+      <div class="acoes"><Botao href={whatsapp('Olá, Anna! Gostaria de saber mais sobre o atendimento.')} externo>Falar com Anna</Botao></div>
+    </div>
+  </div></section>
+
+  <section class="secao"><div class="wrap pilha" style="gap: 28px; padding-top: 72px; padding-bottom: 72px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px">
+      <p style="font-family: var(--serif); font-weight: 600; font-size: 32px">A casa visual: @_cultverse</p>
+      <Fio href={INSTAGRAM} externo tinta>Acompanhar no Instagram</Fio>
+    </div>
+    <div class="insta">{posts.map(([src, alt]) => <a href={INSTAGRAM} target="_blank" rel="noopener"><img src={src} alt={alt} loading="lazy" /></a>)}</div>
+  </div></section>
+
+  <section id="perguntas" class="secao"><div class="wrap pilha" style="gap: 40px; max-width: 900px">
+    <div class="pilha">
+      <h2 class="titulo-secao">O que você gostaria de entender melhor?</h2>
+      <p class="apoio">Algumas perguntas para conhecer a proposta da cultVERSE e explorar as relações entre símbolos, mitos e vida cotidiana.</p>
+    </div>
+    <div class="faq" style="border-top: 1px solid var(--line)">
+      {faq.map(([q, a], i) => (
+        <div>
+          <button aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`faq-${i}`}><span>{q}</span><span aria-hidden="true">{i === 0 ? '−' : '+'}</span></button>
+          <div id={`faq-${i}`} class="resposta" hidden={i !== 0}>{a}</div>
+        </div>
+      ))}
+    </div>
+  </div></section>
+
+  <section id="contato" class="secao"><div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 64px; align-items: start">
+    <div class="pilha" style="gap: 18px">
+      <h2 class="titulo-secao">Escreva para a cultVERSE</h2>
+      <p class="apoio">Uma dúvida sobre os conteúdos, o Código Arcana, o percurso ou o atendimento. A Anna responde por e-mail.</p>
+      <Fio href={whatsapp('Olá, Anna! Vim pelo site da cultVERSE.')} externo>Prefere conversar? Falar com Anna no WhatsApp</Fio>
+    </div>
+    <form id="form-contato" class="pilha" style="gap: 18px" novalidate>
+      <div class="grade" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px">
+        <label class="campo">Nome<input name="nome" autocomplete="name" required /></label>
+        <label class="campo">E-mail<input name="email" type="email" autocomplete="email" required /></label>
+      </div>
+      <div class="grade" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px">
+        <label class="campo">WhatsApp (opcional)<input name="whatsapp" type="tel" autocomplete="tel" /></label>
+        <label class="campo">Assunto<select name="assunto"><option>Conteúdos</option><option>Código Arcana</option><option>Percurso de arquétipos</option><option>Atendimento</option><option>Outro</option></select></label>
+      </div>
+      <label class="campo">Mensagem<textarea name="mensagem" rows="5" required></textarea></label>
+      <label class="isca" aria-hidden="true">Não preencha<input name="site" tabindex="-1" autocomplete="off" /></label>
+      <label class="consentimento"><input type="checkbox" name="consentimento" required /><span>Autorizo a cultVERSE a usar estes dados só para responder esta mensagem, conforme a <a href="/privacidade">Política de Privacidade</a>.</span></label>
+      <div><Botao submit>Enviar mensagem</Botao></div>
+      <p class="aviso" role="status" aria-live="polite"></p>
+    </form>
+  </div></section>
+</Base>
+
+<script>
+  // filtro das perguntas por eixo
+  const grupo = document.getElementById('filtro-eixo')
+  grupo?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button'); if (!b) return
+    grupo.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    document.querySelectorAll<HTMLElement>('#reflexoes .pergunta').forEach((p) => { p.hidden = b.dataset.eixo !== 'todos' && p.dataset.eixo !== b.dataset.eixo })
+  })
+  // perguntas frequentes
+  document.querySelectorAll<HTMLButtonElement>('.faq button').forEach((b) => b.addEventListener('click', () => {
+    const r = document.getElementById(b.getAttribute('aria-controls')!)!, aberto = b.getAttribute('aria-expanded') === 'true'
+    b.setAttribute('aria-expanded', String(!aberto)); r.hidden = aberto; b.lastElementChild!.textContent = aberto ? '+' : '−'
+  }))
+  // contato
+  const f = document.getElementById('form-contato') as HTMLFormElement
+  f?.addEventListener('submit', async (e) => {
+    e.preventDefault(); const aviso = f.querySelector('.aviso')!
+    if (!f.checkValidity()) { aviso.textContent = 'Preencha nome, e-mail, mensagem e a autorização.'; return }
+    aviso.textContent = 'Enviando…'
+    const dados = Object.fromEntries(new FormData(f))
+    try {
+      const r = await fetch('/api/contato', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(dados)})
+      aviso.textContent = r.ok ? 'Mensagem enviada. A Anna responde por e-mail em breve.' : 'Não foi possível enviar agora. Tente de novo ou fale pelo WhatsApp.'
+      if (r.ok) f.reset()
+    } catch { aviso.textContent = 'Não foi possível enviar agora. Tente de novo ou fale pelo WhatsApp.' }
+  })
+</script>
+<style>
+  .pergunta[hidden] { display: none; }
+  .pergunta .fio { align-self: flex-start; }
+</style>

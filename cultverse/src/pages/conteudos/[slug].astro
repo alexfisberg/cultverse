@@ -1,0 +1,105 @@
+---
+import Base from '../../layouts/Base.astro'
+import Moldura from '../../components/Moldura.astro'
+import Botao from '../../components/Botao.astro'
+import Fio from '../../components/Fio.astro'
+import Cartao from '../../components/Cartao.astro'
+import Texto from '../../components/Texto.astro'
+import FormInscricao from '../../components/FormInscricao.astro'
+import {acervo, relacionados, dataExtensa, moldura, EIXO, FORMATO, type Conteudo} from '../../lib/conteudo'
+import {whatsapp, INSTAGRAM, play} from '../../lib/icones'
+
+export async function getStaticPaths() {
+  const {conteudos} = await acervo()
+  return conteudos.map((c) => ({params: {slug: c.slug}, props: {c}}))
+}
+const {c} = Astro.props as {c: Conteudo}
+const rel = await relacionados(c)
+const yt = (u = '') => { const m = u.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/); return m ? m[1] : '' }
+const idVideo = yt(c.video?.url)
+const passos = {
+  questionario: {texto: 'Não sabe por onde seguir? Quatro perguntas ajudam a encontrar o próximo passo.', botao: 'Por onde começar?', href: '/por-onde-comecar', tipo: 'lua' as const},
+  'codigo-arcana': {texto: 'O Código Arcana aprofunda esse olhar pelos arquétipos. Entre na lista de espera.', botao: 'Conhecer o Código Arcana', href: '/codigo-arcana', tipo: 'lua' as const},
+  whatsapp: {texto: 'Se este tema tocou em algo seu, a Anna pode conversar com você sobre o atendimento.', botao: 'Falar com Anna', href: whatsapp(`Olá, Anna! Li "${c.titulo}" e gostaria de conversar.`), tipo: 'carta' as const},
+  newsletter: null,
+}
+const passo = passos[c.proximoPasso]
+---
+<Base titulo={c.titulo} descricao={c.resumo} imagem={c.capa?.url}>
+  <article>
+    <header class="wrap cabeca-ensaio">
+      <div class="pilha" style="gap: 22px">
+        <p class="rotulo vinho"><a href={`/conteudos?eixo=${c.eixo}`} style="color: inherit; text-decoration: none">{EIXO[c.eixo]}</a> · {FORMATO[c.formato]}</p>
+        <h1>{c.titulo}</h1>
+        <p class="apoio" style="font-size: 19px; max-width: 560px">{c.resumo}</p>
+        <p class="meta"><time datetime={c.data}>{dataExtensa(c.data)}</time>{c.formato !== 'video' && c.minutos && <span>{c.minutos} min de leitura</span>}<span>Anna Beatriz</span></p>
+      </div>
+      {c.formato === 'video' && idVideo ? (
+        <Moldura tipo="escura" giro={1}>
+          <div class="video" data-yt={idVideo}>
+            {c.capa && <img src={c.capa.url} alt={c.capa.alt} style="width: 100%; height: 100%; object-fit: cover" />}
+            <button type="button" aria-label={`Assistir: ${c.titulo}`}><Fragment set:html={play} /></button>
+          </div>
+        </Moldura>
+      ) : c.capa && (
+        <div style="padding: 16px">
+          <Moldura tipo={c.formato === 'visual' ? 'portal' : 'carta'} giro={1.4} tag="figure" style="margin: 0">
+            <img class="miolo" src={c.capa.url} alt={c.capa.alt} style="aspect-ratio: 4 / 5" />
+            {c.capa.credito && <figcaption class="legenda" style="font-style: normal; font-size: 13px">{c.capa.credito}</figcaption>}
+          </Moldura>
+        </div>
+      )}
+    </header>
+
+    <div class="wrap corpo-grade">
+      <aside class="lateral">
+        {c.palavras.length > 0 && (
+          <div><p class="pequeno">Palavras</p><div class="nuvem" style="font-size: 19px">{c.palavras.map((p) => <a href={`/conteudos/palavra/${p.slug}`}>{p.nome}</a>)}</div></div>
+        )}
+        {c.personagens.length > 0 && (
+          <div><p class="pequeno">Mitos e personagens</p>{c.personagens.map((p) => <a class="mito" href={`/mitos/${p.slug}`}><strong>{p.nome}</strong>{p.simboliza && <span>{p.simboliza}</span>}</a>)}</div>
+        )}
+        {c.instagram && c.instagram.length > 0 && (
+          <div><p class="pequeno">No Instagram</p>
+            {c.instagram.map((u) => u.startsWith('/') ? <a href={INSTAGRAM} target="_blank" rel="noopener"><img src={u} alt="Post relacionado no Instagram" style="width: 100%; display: block" loading="lazy" /></a> : <Fio href={u} externo>Ver o post</Fio>)}
+          </div>
+        )}
+      </aside>
+      <div class="texto">
+        {c.galeria && c.galeria.length > 0 && (
+          <div class="galeria" style="margin-bottom: 2em">
+            {c.galeria.map((g, i) => <Moldura tipo={i % 2 ? 'portal' : 'estrelas'} tag="figure" style="margin: 0"><img class="miolo" src={g.url} alt={g.alt} style="aspect-ratio: 4 / 5" loading="lazy" /></Moldura>)}
+          </div>
+        )}
+        <Texto blocos={c.corpo} />
+        {c.video?.legenda && <p class="apoio" style="font-size: 14px">{c.video.legenda}</p>}
+        <div class="para-levar">
+          {c.perguntaFinal && <><p class="rotulo vinho">Para levar</p><p class="q">{c.perguntaFinal}</p></>}
+          {passo ? (
+            <><p class="apoio">{passo.texto}</p><div><Botao href={passo.href} tipo={passo.tipo} externo={c.proximoPasso === 'whatsapp'}>{passo.botao}</Botao></div></>
+          ) : (
+            <><p class="apoio">Receba as próximas reflexões por e-mail.</p><FormInscricao lista="newsletter" id="f-news-conteudo" /></>
+          )}
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {rel.length > 0 && (
+    <section class="secao"><div class="wrap pilha" style="gap: 40px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px">
+        <h2 class="titulo-secao" style="font-size: 38px">Para continuar</h2>
+        <Fio href="/conteudos" tinta>Ver todo o acervo</Fio>
+      </div>
+      <div class="grade" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px">
+        {rel.map((r, i) => <Cartao c={r} moldura={moldura(r, i + 1)} giro={i % 2 ? 1 : -1} />)}
+      </div>
+    </div></section>
+  )}
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.video[data-yt]').forEach((v) => v.querySelector('button')?.addEventListener('click', () => {
+    v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.dataset.yt}?autoplay=1" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+  }))
+</script>

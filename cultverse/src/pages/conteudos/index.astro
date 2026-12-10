@@ -1,0 +1,136 @@
+---
+import Base from '../../layouts/Base.astro'
+import Moldura from '../../components/Moldura.astro'
+import Botao from '../../components/Botao.astro'
+import Cartao from '../../components/Cartao.astro'
+import {acervo, destaques, moldura, EIXO, FORMATO} from '../../lib/conteudo'
+import {play} from '../../lib/icones'
+
+const {conteudos, palavras, personagens} = await acervo()
+const fixos = await destaques()
+const usadas = new Set(conteudos.flatMap((c) => c.palavras.map((p) => p.slug)))
+const nuvem = palavras.filter((p) => usadas.has(p.slug))
+const contaMito = (slug: string) => conteudos.filter((c) => c.personagens.some((p) => p.slug === slug)).length
+const giros = [-1.2, 0.9, -0.6, 1.3, -1, 0.7]
+const proporcoes = ['4 / 5', '1 / 1', '4 / 5', '3 / 4', '1 / 1', '4 / 5']
+---
+<Base titulo="Conteúdos" atual="/conteudos" descricao="Ensaios, notas, ensaios visuais e vídeos sobre mitos, símbolos, arquétipos e psicologia.">
+  {fixos.length > 0 && (
+    <section class="wrap carrossel" aria-roledescription="carrossel" aria-label="Destaques do acervo">
+      {fixos.map((c, i) => (
+        <div class="slide" id={`slide-${i}`} role="tabpanel" aria-label={`${i + 1} de ${fixos.length}`} hidden={i !== 0}>
+          <a href={`/conteudos/${c.slug}`} style="display: block; padding: 18px; color: inherit">
+            <Moldura tipo={c.formato === 'video' ? 'escura' : i === 0 ? 'carta' : 'portal'} giro={i % 2 ? 1.2 : -1.2}>
+              {c.capa && <img class="miolo" src={c.capa.url} alt={c.capa.alt} style="aspect-ratio: 5 / 4" loading={i ? 'lazy' : 'eager'} />}
+              {(c.formato === 'video' || c.videoCapa) && <Fragment set:html={play} />}
+            </Moldura>
+          </a>
+          <div class="pilha" style="gap: 20px">
+            <p class="rotulo vinho">{FORMATO[c.formato]} · {EIXO[c.eixo]}</p>
+            <h2>{c.titulo}</h2>
+            <p class="apoio">{c.resumo}</p>
+            <div><Botao href={`/conteudos/${c.slug}`} tipo={c.formato === 'video' ? 'lua' : 'carta'}>{c.formato === 'video' ? 'Assistir' : 'Ler agora'}</Botao></div>
+          </div>
+        </div>
+      ))}
+      <div class="controles">
+        <div class="abas-slide" role="tablist" aria-label="Escolher destaque">
+          {fixos.map((c, i) => <button role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`slide-${i}`} data-i={i}>{c.titulo}</button>)}
+        </div>
+        <div class="setas">
+          <button type="button" data-passo="-1" aria-label="Destaque anterior">←</button>
+          <button type="button" data-passo="1" aria-label="Próximo destaque">→</button>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="secao" style="border-top: 0"><div class="wrap pilha" style="gap: 40px">
+    <div class="pilha" style="max-width: 760px">
+      <h1 class="titulo-secao">Acervo</h1>
+      <p class="apoio">Ensaios, notas, imagens e vídeos para ler no seu ritmo. Filtre por eixo, formato ou palavra.</p>
+    </div>
+    <div class="barra-filtros">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center">
+        <div class="abas" role="group" aria-label="Eixo" data-filtro="eixo">
+          <button class="aba" data-v="" aria-pressed="true">Tudo</button>
+          {Object.entries(EIXO).map(([v, n]) => <button class="aba" data-v={v} aria-pressed="false">{n}</button>)}
+        </div>
+        <label class="busca"><span class="sr">Buscar</span><span aria-hidden="true">⌕</span><input id="busca" type="search" placeholder="Buscar no acervo" /></label>
+      </div>
+      <div class="filtros" role="group" aria-label="Formato" data-filtro="formato">
+        <button class="pilula" data-v="" aria-pressed="true">Todos os formatos</button>
+        {Object.entries(FORMATO).map(([v, n]) => <button class="pilula" data-v={v} aria-pressed="false">{n}</button>)}
+      </div>
+    </div>
+    <p id="filtro-palavra" class="apoio" hidden>Palavra: <strong></strong> · <button class="fio-simples" type="button" id="limpar-palavra">limpar</button></p>
+    <div class="mosaico" id="mosaico">
+      {conteudos.map((c, i) => (
+        <div class="item" data-eixo={c.eixo} data-formato={c.formato} data-palavras={c.palavras.map((p) => p.slug).join(' ')}
+             data-busca={`${c.titulo} ${c.resumo} ${c.palavras.map((p) => p.nome).join(' ')} ${c.personagens.map((p) => p.nome).join(' ')}`.toLowerCase()}>
+          <Cartao c={c} moldura={moldura(c, i)} giro={giros[i % giros.length]} proporcao={proporcoes[i % proporcoes.length]} />
+        </div>
+      ))}
+    </div>
+    <p id="vazio" class="apoio" hidden>Nada encontrado com esses filtros. Tente outra palavra ou volte para Tudo.</p>
+  </div></section>
+
+  <section class="secao"><div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 64px">
+    <div class="pilha" style="gap: 24px">
+      <h2 class="titulo-secao" style="font-size: 38px">Palavras</h2>
+      <div class="nuvem">{nuvem.map((p) => <a href={`/conteudos/palavra/${p.slug}`} data-palavra={p.slug}>{p.nome}</a>)}</div>
+    </div>
+    <div class="pilha" style="gap: 24px">
+      <h2 class="titulo-secao" style="font-size: 38px">Mitos e personagens</h2>
+      <ul class="indice">
+        {personagens.map((p) => <li><a href={`/mitos/${p.slug}`}>{p.nome}</a><span class="apoio" style="font-size: 13px">{contaMito(p.slug)}</span></li>)}
+      </ul>
+    </div>
+  </div></section>
+</Base>
+
+<script>
+  // carrossel
+  const slides = [...document.querySelectorAll<HTMLElement>('.slide')]
+  const abas = [...document.querySelectorAll<HTMLButtonElement>('.abas-slide button')]
+  let atual = 0, timer: number | undefined
+  const mostrar = (i: number) => {
+    atual = (i + slides.length) % slides.length
+    slides.forEach((s, j) => (s.hidden = j !== atual))
+    abas.forEach((a, j) => a.setAttribute('aria-selected', String(j === atual)))
+  }
+  abas.forEach((a) => a.addEventListener('click', () => { mostrar(Number(a.dataset.i)); parar() }))
+  document.querySelectorAll<HTMLButtonElement>('.setas button').forEach((b) => b.addEventListener('click', () => { mostrar(atual + Number(b.dataset.passo)); parar() }))
+  const parar = () => { clearInterval(timer); timer = undefined }
+  if (slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) timer = window.setInterval(() => mostrar(atual + 1), 7000)
+  document.querySelector('.carrossel')?.addEventListener('focusin', parar)
+
+  // filtros do mosaico
+  const params = new URLSearchParams(location.search)
+  const estado: Record<string, string> = {eixo: params.get('eixo') || '', formato: params.get('formato') || '', palavra: params.get('palavra') || '', busca: ''}
+  const itens = [...document.querySelectorAll<HTMLElement>('#mosaico .item')]
+  const aplicar = () => {
+    let n = 0
+    for (const it of itens) {
+      const ok = (!estado.eixo || it.dataset.eixo === estado.eixo) && (!estado.formato || it.dataset.formato === estado.formato)
+        && (!estado.palavra || it.dataset.palavras!.split(' ').includes(estado.palavra)) && (!estado.busca || it.dataset.busca!.includes(estado.busca))
+      it.hidden = !ok; if (ok) n++
+    }
+    document.getElementById('vazio')!.hidden = n > 0
+    document.querySelectorAll<HTMLElement>('[data-filtro]').forEach((g) => g.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === estado[g.dataset.filtro!]))))
+    const fp = document.getElementById('filtro-palavra')!
+    fp.hidden = !estado.palavra
+    if (estado.palavra) fp.querySelector('strong')!.textContent = document.querySelector(`[data-palavra="${CSS.escape(estado.palavra)}"]`)?.textContent || estado.palavra
+  }
+  document.querySelectorAll<HTMLElement>('[data-filtro]').forEach((g) => g.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button'); if (!b) return
+    estado[g.dataset.filtro!] = b.dataset.v || ''; aplicar()
+  }))
+  document.getElementById('busca')!.addEventListener('input', (e) => { estado.busca = (e.target as HTMLInputElement).value.trim().toLowerCase(); aplicar() })
+  document.getElementById('limpar-palavra')!.addEventListener('click', () => { estado.palavra = ''; aplicar() })
+  aplicar()
+</script>
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .fio-simples { background: none; border: 0; padding: 0; font: inherit; color: var(--wine); text-decoration: underline; cursor: pointer; }
+</style>

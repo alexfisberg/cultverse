@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro'
+import Moldura from '../components/Moldura.astro'
+import FormInscricao from '../components/FormInscricao.astro'
+import Fio from '../components/Fio.astro'
+import {whatsapp} from '../lib/icones'
+const pilares = [
+  ['Os arquétipos como linguagem', '[Texto a definir pela Anna: como o curso apresenta os arquétipos e sua relação com o cotidiano.]'],
+  ['Um percurso com estrutura', '[Texto a definir: módulos, ritmo e formato das aulas.]'],
+  ['Do símbolo à escolha', '[Texto a definir: exercícios e práticas para levar o estudo às decisões do dia a dia.]'],
+]
+---
+<Base titulo="Código Arcana" atual="/codigo-arcana" descricao="Código Arcana: um percurso de estudo dos arquétipos. Entre na lista de espera.">
+  <section class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 64px; padding-top: 80px; padding-bottom: 80px; align-items: center">
+    <div class="pilha" style="gap: 24px">
+      <p class="selo" style="align-self: flex-start">Lista de espera</p>
+      <h1 style="font-size: clamp(44px, 5.6vw, 76px); line-height: 1.02">Código Arcana</h1>
+      <p style="font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.25">Um percurso de estudo dos arquétipos para reconhecer padrões, recursos e escolhas.</p>
+      <p class="pendente">[Apresentação do curso a definir pela Anna. O conteúdo está 70% pronto; a página pode ganhar módulos, formato e valores quando abrir.]</p>
+    </div>
+    <div style="display: flex; justify-content: center; padding: 24px">
+      <Moldura tipo="escura" giro={-1.8} style="max-width: 400px; width: 100%">
+        <img class="miolo" src="/img/g-sabio.jpg" alt="Ilustração do arquétipo O Sábio" style="aspect-ratio: 4 / 5" />
+      </Moldura>
+    </div>
+  </section>
+  <section class="secao"><div class="wrap grade" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px">
+    {pilares.map(([t, d]) => <div class="caminho"><h2 style="font-size: 30px">{t}</h2><p class="pendente">{d}</p></div>)}
+  </div></section>
+  <section class="secao" id="lista"><div class="wrap captura">
+    <div class="caixa vinho">
+      <h2 style="font-size: clamp(30px, 3.2vw, 42px); line-height: 1.1">Entre na lista de espera.</h2>
+      <p class="apoio">Você recebe um aviso quando as inscrições abrirem, antes de todo mundo. Nenhuma cobrança agora.</p>
+      <FormInscricao lista="codigo-arcana" botao="Entrar na lista" />
+    </div>
+    <div class="caixa pilha" style="gap: 18px">
+      <h2 style="font-size: clamp(26px, 2.6vw, 34px); line-height: 1.15">Prefere um caminho individual agora?</h2>
+      <p class="apoio">O percurso de arquétipos com a Anna usa a estrutura do Código Arcana em encontros individuais, com duração e objetivos definidos.</p>
+      <Fio href={whatsapp('Olá, Anna! Quero saber mais sobre o percurso individual de arquétipos.')} externo>Conversar sobre o percurso</Fio>
+    </div>
+  </div></section>
+</Base>

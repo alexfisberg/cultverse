@@ -1,0 +1,53 @@
+---
+// Renderiza o corpo do texto (Portable Text da Sanity) com o visual da cultVERSE.
+import Moldura from './Moldura.astro'
+interface Props { blocos?: any[] }
+const blocos = Astro.props.blocos || []
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+function spans(b: any) {
+  const defs = Object.fromEntries((b.markDefs || []).map((d: any) => [d._key, d]))
+  return (b.children || []).map((s: any) => {
+    let t = esc(s.text || '')
+    for (const m of s.marks || []) {
+      if (m === 'strong') t = `<strong>${t}</strong>`
+      else if (m === 'em') t = `<em>${t}</em>`
+      else if (defs[m]?._type === 'link') t = `<a href="${esc(defs[m].href || '#')}">${t}</a>`
+      else if (defs[m]?._type === 'linkInterno') t = `<a href="/conteudos/${esc(defs[m].slug || '')}">${t}</a>`
+    }
+    return t
+  }).join('')
+}
+// agrupa itens de lista consecutivos
+const grupos: any[] = []
+for (const b of blocos) {
+  if (b._type === 'block' && b.listItem) {
+    const ult = grupos[grupos.length - 1]
+    if (ult?.lista === b.listItem) ult.itens.push(b)
+    else grupos.push({lista: b.listItem, itens: [b]})
+  } else grupos.push(b)
+}
+const youtube = (u = '') => { const m = u.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/); return m ? `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1` : '' }
+let primeiro = true
+---
+{grupos.map((g) => {
+  if (g.lista) { const Tag = g.lista === 'number' ? 'ol' : 'ul'; return <Tag>{g.itens.map((i: any) => <li set:html={spans(i)} />)}</Tag> }
+  if (g._type === 'block') {
+    if (g.style === 'h2') return <h2 set:html={spans(g)} />
+    if (g.style === 'blockquote') return <blockquote><p set:html={spans(g)} /></blockquote>
+    const cap = primeiro; primeiro = false
+    return <p class={cap ? 'capitular' : undefined} set:html={spans(g)} />
+  }
+  if (g._type === 'citacaoDestacada') return <blockquote><p>{g.texto}</p>{g.autoria && <p class="apoio" style="font-size: 15px; font-family: var(--sans); font-weight: 400; margin-top: 8px">{g.autoria}</p>}</blockquote>
+  if (g._type === 'imagemComAlt' && g.imagem) return <figure><Moldura tipo="sol" giro={-1.2}><img class="miolo" src={g.imagem.url} alt={g.imagem.alt} loading="lazy" /></Moldura>{(g.legenda || g.credito) && <figcaption>{[g.legenda, g.credito].filter(Boolean).join(' · ')}</figcaption>}</figure>
+  if (g._type === 'galeria') return <div class="galeria" style="margin: 2em 0">{(g.imagens || []).filter(Boolean).map((im: any, i: number) => <figure style="margin: 0"><Moldura tipo={i === 1 ? 'portal' : 'estrelas'} giro={[-1.6, 1.1, -0.6][i % 3]} style="padding: 20px"><img class="miolo" src={im.url} alt={im.alt} loading="lazy" style="aspect-ratio: 3 / 4" /></Moldura>{im.legenda && <figcaption>{im.legenda}</figcaption>}</figure>)}</div>
+  if (g._type === 'video') { const yt = youtube(g.url); return <figure><Moldura tipo="escura">{yt ? <div class="video miolo" data-src={yt}><button aria-label="Assistir ao vídeo"><span class="play"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M3 1L17 10L3 19Z" fill="#F4F0E7" /></svg></span></button></div> : <a class="video miolo" href={g.url} target="_blank" rel="noopener" aria-label="Abrir o vídeo"><span class="play"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M3 1L17 10L3 19Z" fill="#F4F0E7" /></svg></span></a>}</Moldura>{g.legenda && <figcaption>{g.legenda}</figcaption>}</figure> }
+  return null
+})}
+<script>
+  // o vídeo do YouTube só carrega quando a pessoa clica
+  document.querySelectorAll<HTMLElement>('.video[data-src] button').forEach((b) => b.addEventListener('click', () => {
+    const box = b.parentElement!; const f = document.createElement('iframe')
+    f.src = box.dataset.src!; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = 'Vídeo'
+    box.replaceChildren(f)
+  }))
+</script>

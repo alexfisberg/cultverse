@@ -1,0 +1,6 @@
+---
+import {estrelaFio} from '../lib/icones'
+interface Props { href: string; tinta?: boolean; externo?: boolean; class?: string }
+const {href, tinta = false, externo = false, class: cls = ''} = Astro.props
+---
+<a href={href} class={`fio ${tinta ? 'tinta' : ''} ${cls}`} {...(externo ? {target: '_blank', rel: 'noopener'} : {})}><slot /><span class="linha" aria-hidden="true"></span><Fragment set:html={estrelaFio} /></a>

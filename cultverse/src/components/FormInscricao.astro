@@ -1,0 +1,30 @@
+---
+// Inscrição em lista (newsletter, Código Arcana, Clube). Envia para /api/inscrever.
+import Botao from './Botao.astro'
+interface Props { lista: 'newsletter' | 'codigo-arcana' | 'clube' | 'questionario'; botao?: string; id?: string; extra?: string }
+const {lista, botao = 'Quero receber', id = 'f-' + lista, extra = ''} = Astro.props
+---
+<form class="form-lista pilha" data-lista={lista} data-extra={extra} novalidate>
+  <label class="campo" for={`${id}-email`}>Seu e-mail<input id={`${id}-email`} name="email" type="email" autocomplete="email" required placeholder="voce@email.com" /></label>
+  <label class="isca" aria-hidden="true">Não preencha<input name="site" tabindex="-1" autocomplete="off" /></label>
+  <label class="consentimento"><input type="checkbox" name="consentimento" required /><span>Aceito receber e-mails da cultVERSE e li a <a href="/privacidade">Política de Privacidade</a>. Posso sair quando quiser.</span></label>
+  <div><Botao submit>{botao}</Botao></div>
+  <p class="aviso" role="status" aria-live="polite"></p>
+</form>
+<script>
+  for (const f of document.querySelectorAll<HTMLFormElement>('form.form-lista')) {
+    if (f.dataset.ligado) continue
+    f.dataset.ligado = '1'
+    f.addEventListener('submit', async (ev) => {
+      ev.preventDefault()
+      const aviso = f.querySelector('.aviso')!, dados = new FormData(f)
+      if (!f.checkValidity()) { aviso.textContent = 'Confira o e-mail e marque a autorização.'; return }
+      aviso.textContent = 'Enviando…'
+      try {
+        const r = await fetch('/api/inscrever', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: dados.get('email'), site: dados.get('site'), lista: f.dataset.lista, extra: f.dataset.extra || ''})})
+        aviso.textContent = r.ok ? 'Pronto! Confira seu e-mail para confirmar a inscrição.' : 'Não foi possível enviar agora. Tente de novo em instantes.'
+        if (r.ok) f.reset()
+      } catch { aviso.textContent = 'Não foi possível enviar agora. Tente de novo em instantes.' }
+    })
+  }
+</script>

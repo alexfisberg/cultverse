@@ -1,0 +1,11 @@
+---
+// Botões de carta: carta (ação principal), lua (estudo e percurso), claro (segunda ação)
+import {luas} from '../lib/icones'
+interface Props { href?: string; tipo?: 'carta' | 'lua' | 'claro'; pequeno?: boolean; submit?: boolean; externo?: boolean; class?: string }
+const {href, tipo = 'carta', pequeno = false, submit = false, externo = false, class: cls = ''} = Astro.props
+const classe = `btn ${tipo === 'lua' ? 'lua' : tipo === 'claro' ? 'claro estrelado' : 'estrelado'} ${pequeno ? 'pequeno' : ''} ${cls}`
+const icone = tipo === 'lua' ? luas(42) : ''
+---
+{href
+  ? <a href={href} class={classe} {...(externo ? {target: '_blank', rel: 'noopener'} : {})}><Fragment set:html={icone} /><slot /></a>
+  : <button type={submit ? 'submit' : 'button'} class={classe}><Fragment set:html={icone} /><slot /></button>}
