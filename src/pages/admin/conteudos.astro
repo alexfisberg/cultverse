@@ -1,0 +1,64 @@
+---
+import Admin from '../../layouts/Admin.astro'
+---
+<Admin titulo="Conteúdos" atual="/admin/conteudos">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px">
+    <div><h1>Conteúdos</h1><p class="sub" style="margin: 0">A estrela marca até 3 destaques do carrossel do acervo.</p></div>
+    <a class="btn-admin principal" href="/admin/conteudo">+ Novo conteúdo</a>
+  </div>
+  <div class="form-admin" style="margin-bottom: 16px; flex-direction: row; gap: 12px; flex-wrap: wrap">
+    <input type="search" id="busca" placeholder="Buscar pelo título" style="flex: 1 1 260px" />
+    <select id="filtro" style="flex: 0 1 220px">
+      <option value="">Todos</option><option value="publicado">Publicados</option><option value="rascunho">Rascunhos</option><option value="agendado">Agendados</option>
+    </select>
+  </div>
+  <table class="tabela-admin">
+    <thead><tr><th style="width: 40px"></th><th>Título</th><th>Categoria</th><th>Data</th><th>Situação</th></tr></thead>
+    <tbody id="lista"><tr><td colspan="5">Carregando…</td></tr></tbody>
+  </table>
+  <p class="aviso-admin" id="st" role="status" aria-live="polite" style="margin-top: 12px"></p>
+</Admin>
+<script>
+  import {consulta, mutar, esc, exigirLogin, aviso} from '../../scripts/admin/api'
+  await exigirLogin()
+  const lista = document.getElementById('lista')!, st = document.getElementById('st')
+  const docs: any[] = await consulta(`*[_type == "conteudo"]{_id, titulo, dataPublicacao, _updatedAt, "categoria": categoria->nome, formato}`)
+  let fixados: string[] = (await consulta(`*[_id == "acervoDestaques"][0].fixados[]._ref`)) || []
+  const porId = new Map<string, any>()
+  for (const d of docs) {
+    const id = d._id.replace(/^drafts\./, ''), e = porId.get(id) || {id}
+    if (d._id.startsWith('drafts.')) e.rascunho = d; else e.publicado = d
+    porId.set(id, e)
+  }
+  const itens = [...porId.values()].map((e) => {
+    const base = e.rascunho || e.publicado
+    const futuro = e.publicado && new Date(e.publicado.dataPublicacao) > new Date()
+    const situacao = !e.publicado ? 'rascunho' : futuro ? 'agendado' : 'publicado'
+    const texto = !e.publicado ? 'Rascunho' : futuro ? 'Agendado' : e.rascunho ? 'Publicado · alterações não publicadas' : 'Publicado'
+    return {id: e.id, titulo: base.titulo || 'Sem título', categoria: base.categoria || base.formato || '', data: base.dataPublicacao, situacao, texto, ordem: base._updatedAt}
+  }).sort((a, b) => (b.data || b.ordem || '').localeCompare(a.data || a.ordem || ''))
+  function desenhar() {
+    const q = (document.getElementById('busca') as HTMLInputElement).value.toLowerCase(), f = (document.getElementById('filtro') as HTMLSelectElement).value
+    const vis = itens.filter((i) => (!q || i.titulo.toLowerCase().includes(q)) && (!f || i.situacao === f))
+    lista.innerHTML = vis.length ? vis.map((i) => `<tr>
+      <td><button class="estrela-fixar" data-fixar="${i.id}" aria-pressed="${fixados.includes(i.id)}" aria-label="Destaque do acervo" title="Destaque do acervo">★</button></td>
+      <td><a href="/admin/conteudo?id=${encodeURIComponent(i.id)}">${esc(i.titulo)}</a></td>
+      <td>${esc(i.categoria)}</td>
+      <td>${i.data ? new Date(i.data).toLocaleDateString('pt-BR') : '—'}</td>
+      <td><span class="selo-status ${i.situacao}">${i.texto}</span></td></tr>`).join('') : '<tr><td colspan="5">Nenhum conteúdo encontrado.</td></tr>'
+  }
+  document.getElementById('busca')!.addEventListener('input', desenhar)
+  document.getElementById('filtro')!.addEventListener('change', desenhar)
+  lista.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-fixar]'); if (!b) return
+    const id = b.dataset.fixar!
+    const novo = fixados.includes(id) ? fixados.filter((x) => x !== id) : [...fixados, id]
+    if (novo.length > 3) return aviso(st, 'O carrossel tem no máximo 3 destaques. Desmarque um antes.', 'erro')
+    try {
+      await mutar([{createIfNotExists: {_id: 'acervoDestaques', _type: 'acervoDestaques'}},
+        {patch: {id: 'acervoDestaques', set: {fixados: novo.map((r) => ({_type: 'reference', _ref: r, _key: r.slice(0, 12)}))}}}])
+      fixados = novo; desenhar(); aviso(st, 'Destaques atualizados. O site muda em cerca de 1 minuto.', 'ok')
+    } catch (err: any) { aviso(st, err.message, 'erro') }
+  })
+  desenhar()
+</script>

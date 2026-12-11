@@ -1,0 +1,38 @@
+---
+// Layout do admin do site (/admin e /entrar). Não aparece no Google.
+import '@fontsource/cormorant-garamond/latin-600.css'
+import '@fontsource/dm-sans/latin-400.css'
+import '@fontsource/dm-sans/latin-500.css'
+import '../styles/global.css'
+import '../styles/admin.css'
+interface Props { titulo: string; atual?: string; semMenu?: boolean }
+const {titulo, atual = '', semMenu = false} = Astro.props
+const itens = [['Início', '/admin'], ['Conteúdos', '/admin/conteudos'], ['Editar o site', '/?editar'], ['Equipe', '/admin/equipe'], ['Minha conta', '/admin/conta']]
+---
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>{titulo} · cultVERSE</title>
+<link rel="icon" href="/favicon.png" type="image/png" />
+</head>
+<body class="admin">
+{!semMenu && (
+  <header class="admin-topo">
+    <a href="/admin" class="marca"><img src="/img/logo.png" alt="cultVERSE" width="61" height="40" /><span>Admin</span></a>
+    <nav aria-label="Admin">
+      {itens.map(([nome, href]) => <a href={href} aria-current={atual === href ? 'page' : undefined} data-so-admin={href === '/admin/equipe' ? '' : undefined}>{nome}</a>)}
+      <a href="/" target="_blank" rel="noopener">Ver o site ↗</a>
+      <button type="button" class="sair" data-sair>Sair</button>
+    </nav>
+  </header>
+)}
+<main class="admin-main"><slot /></main>
+<script>
+  import {sair} from '../scripts/admin/api'
+  document.querySelector('[data-sair]')?.addEventListener('click', sair)
+</script>
+</body>
+</html>

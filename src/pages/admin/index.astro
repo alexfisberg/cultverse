@@ -1,0 +1,19 @@
+---
+import Admin from '../../layouts/Admin.astro'
+---
+<Admin titulo="Início" atual="/admin">
+  <h1>Olá, <span data-nome-usuario>…</span>.</h1>
+  <p class="sub">O que você quer fazer hoje?</p>
+  <div class="cards-admin">
+    <a class="painel-card" href="/admin/conteudo"><strong>Escrever um conteúdo</strong><span>Ensaio, nota, vídeo ou outra categoria. Salve como rascunho ou publique.</span></a>
+    <a class="painel-card" href="/admin/conteudos"><strong>Conteúdos</strong><span>Todos os textos publicados, rascunhos e agendados. Escolha os destaques do acervo.</span></a>
+    <a class="painel-card" href="/?editar"><strong>Editar o site</strong><span>Navegue pelo site e clique nos textos e imagens para trocar. Publica em cerca de 1 minuto.</span></a>
+    <a class="painel-card" href="/admin/conta"><strong>Minha conta</strong><span>Troque a sua senha.</span></a>
+    <a class="painel-card" href="/admin/equipe" data-so-admin hidden><strong>Equipe</strong><span>Crie e remova contas de acesso ao admin.</span></a>
+  </div>
+  <p class="sub" style="margin-top: 40px; font-size: 14px">Depois de publicar, o site leva cerca de 1 minuto para mostrar a mudança.</p>
+</Admin>
+<script>
+  import {exigirLogin} from '../../scripts/admin/api'
+  exigirLogin()
+</script>

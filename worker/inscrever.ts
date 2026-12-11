@@ -7,7 +7,7 @@ const LISTAS = ['newsletter', 'codigo-arcana', 'clube', 'questionario']
 
 export async function inscrever(request: Request, env: Env): Promise<Response> {
   if (!mesmaOrigem(request)) return json({ok: false}, 403)
-  const d = await lerJson(request)
+  const d = await lerJson(request, 10_000)
   if (!d) return json({ok: false, erro: 'formato'}, 400)
   if (d.site) return json({ok: true}) // robô preencheu a isca: fingimos sucesso
   if (!emailValido(d.email)) return json({ok: false, erro: 'email'}, 400)

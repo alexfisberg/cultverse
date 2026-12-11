@@ -1,6 +1,8 @@
 # cultVERSE · site
 
-Site da cultVERSE (cultverse.com.br): Astro (páginas estáticas) + Sanity (painel em `/admin`) + um Worker da Cloudflare (hospedagem, formulários e publicação agendada).
+Site da cultVERSE (cultverse.com.br): Astro (páginas estáticas) + Sanity (base de dados; painel técnico em `/studio`) + um Worker da Cloudflare (hospedagem, formulários, admin do site e publicação agendada).
+
+As clientes usam o **admin do site** (`/entrar` e `/admin`), com e-mail e senha próprios, sem conta na Sanity.
 
 ```
 src/pages/          páginas do site
@@ -18,7 +20,8 @@ Enquanto a Sanity não tiver conteúdo publicado (ou estiver fora do ar), o site
 
 ```bash
 npm install
-npm run dev        # http://localhost:4321  ·  painel em http://localhost:4321/admin
+npm run dev        # http://localhost:4321  ·  painel Sanity em /studio
+# admin do site e API precisam do Worker: npm run build && npx wrangler dev (com .dev.vars)
 ```
 
 ## Colocar no ar: passo a passo
@@ -35,7 +38,7 @@ Cada push na branch `main` gera um build. O site fica em `https://cultverse.<sua
 ### 2. Sanity: liberar o endereço do site
 
 sanity.io/manage → projeto **9l6j8whf** → **API** → **CORS origins** → *Add origin*:
-- o endereço `workers.dev` do site, marcando **Allow credentials** (é o que deixa o painel /admin funcionar)
+- o endereço `workers.dev` do site, marcando **Allow credentials** (é o que deixa o painel técnico /studio funcionar)
 - `http://localhost:4321`, também com credenciais, para testar no computador
 
 Confirme também que o dataset **production** existe (aba *Datasets*) e está como **Public**, para o site poder ler o conteúdo publicado.
@@ -86,13 +89,31 @@ npx sanity exec scripts/migrar-categorias.ts --with-user-token
 
 Cria as categorias (Ensaio, Nota, Ensaio visual, Vídeo) e os eixos, e liga cada conteúdo a eles. Depois disso, a Anna renomeia ou cria categorias e eixos no painel.
 
+## Admin do site (login próprio)
+
+- `/entrar`: e-mail e senha. `/admin`: início, **Conteúdos** (lista, rascunhos, agendados, estrela de destaque), **editor de conteúdo** (texto rico, capa, vídeo, galeria, categorias/eixos/palavras criáveis na hora, rascunho, agendar, publicar, despublicar, excluir), **Equipe** e **Minha conta**.
+- Contas guardadas no KV `cultverse-usuarios` (já criado e ligado em `wrangler.jsonc`), senhas com PBKDF2, sessão em cookie assinado de 14 dias, 5 tentativas erradas bloqueiam por 15 min.
+- As gravações passam pela API do Worker (`/api/admin/*`), que usa o token do servidor e só aceita os tipos de documento do site.
+- O painel da Sanity continua em `/studio`, para manutenção técnica.
+
+### Ativar (uma vez)
+
+1. **Token da Sanity:** sanity.io/manage → projeto 9l6j8whf → **API → Tokens → Add API token**: nome `site`, permissão **Editor**. Copie.
+2. **Segredos na Cloudflare** (cultverse → Settings → Variables and Secrets → Add, tipo *Secret*):
+   - `SANITY_TOKEN` = o token do passo 1
+   - `SESSAO_SEGREDO` = um texto aleatório longo (PowerShell: `[guid]::NewGuid().ToString() + [guid]::NewGuid().ToString()`)
+   - `ADMIN_CODIGO` = um código só seu, usado uma vez no primeiro acesso
+3. Rode um build novo (Deployments → Retry, ou qualquer envio ao GitHub).
+4. Abra `/entrar`: aparece **Primeiro acesso**. Use o `ADMIN_CODIGO` e crie a sua conta (Administra).
+5. Em **Equipe**, crie as contas da Anna e da Marianna com senhas provisórias; elas trocam em **Minha conta**.
+
 ## Modo de edição no site
 
-Quem entra no painel (`/admin`) passa a ver, em qualquer página do site, o botão **Editar esta página** (canto inferior esquerdo). Os textos contornados ficam editáveis ali mesmo; as imagens da home ganham **Trocar imagem**. **Publicar alterações** grava na Sanity e o site se atualiza em ~1 minuto (pelo webhook).
+Quem entrou no admin do site passa a ver, em qualquer página, o botão **Editar esta página** (canto inferior esquerdo). Os textos contornados ficam editáveis ali mesmo; as imagens da home ganham **Trocar imagem**. **Publicar alterações** grava na Sanity e o site se atualiza em ~1 minuto (pelo webhook).
 
 - Textos soltos das páginas ficam em **Textos do site** no painel; apagar um item volta ao texto original.
 - Para marcar um texto novo como editável no código: `<T k="pagina.trecho" tag="p">Texto original</T>`.
-- O login usado é o do painel, guardado no navegador (`auth.loginMethod = 'token'` em `sanity.config.ts`). Depois desta atualização, é preciso **sair e entrar de novo no painel** uma vez.
+- O login é o do admin do site; as gravações passam pela API do Worker.
 
 ## Novidades por e-mail (estilo Substack)
 

@@ -1,0 +1,392 @@
+---
+// Editor de conteúdo do admin do site: escreve, salva rascunho, agenda e publica, sem passar pela Sanity.
+import Admin from '../../layouts/Admin.astro'
+---
+<Admin titulo="Conteúdo" atual="/admin/conteudos">
+  <p style="margin: 0 0 8px"><a href="/admin/conteudos" style="color: var(--muted); text-decoration: none">← Conteúdos</a></p>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px">
+    <h1 id="cabecalho" style="margin: 0">Novo conteúdo</h1>
+    <span id="situacao" class="selo-status rascunho">Rascunho</span>
+    <a id="ver-site" class="btn-admin" href="#" target="_blank" rel="noopener" hidden>Ver no site ↗</a>
+  </div>
+
+  <form id="f-post" class="form-admin" novalidate>
+    <div class="grade-post">
+      <div class="form-admin">
+        <label>Título<input type="text" name="titulo" class="titulo-post" maxlength="140" required placeholder="Uma pergunta ou um título" /></label>
+        <label>Resumo<span class="ajuda">Uma ou duas frases. Aparece no acervo, nos cards e quando o link é compartilhado.</span><textarea name="resumo" maxlength="200" rows="2" required></textarea></label>
+
+        <div class="rotulo-campo" data-para="texto imagens video">
+          <span>Texto</span>
+          <div class="ferramentas" role="toolbar" aria-label="Formatação">
+            <button type="button" data-cmd="formatBlock" data-valor="p" title="Parágrafo">¶</button>
+            <button type="button" data-cmd="formatBlock" data-valor="h2" title="Subtítulo"><strong>T</strong></button>
+            <button type="button" data-cmd="formatBlock" data-valor="blockquote" title="Citação">“ ”</button>
+            <span class="sep"></span>
+            <button type="button" data-cmd="bold" title="Negrito (Ctrl+B)"><strong>B</strong></button>
+            <button type="button" data-cmd="italic" title="Itálico (Ctrl+I)"><em>I</em></button>
+            <button type="button" data-cmd="link" title="Link">Link</button>
+            <span class="sep"></span>
+            <button type="button" data-cmd="insertUnorderedList" title="Lista">• Lista</button>
+            <button type="button" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button>
+            <span class="sep"></span>
+            <button type="button" data-cmd="imagem" title="Imagem no meio do texto">+ Imagem</button>
+            <button type="button" data-cmd="video" title="Vídeo do YouTube ou outro link">+ Vídeo</button>
+          </div>
+          <div id="editor" class="editor-texto" contenteditable="true" aria-label="Texto do conteúdo"></div>
+          <input type="file" id="arq-texto" accept="image/jpeg,image/png,image/webp" hidden />
+        </div>
+
+        <div class="painel-card form-admin" data-para="video">
+          <label>Link do vídeo<span class="ajuda">YouTube, Vimeo ou Instagram.</span><input type="url" name="videoUrl" placeholder="https://www.youtube.com/watch?v=…" /></label>
+          <label>Legenda do vídeo (opcional)<input type="text" name="videoLegenda" /></label>
+        </div>
+
+        <div class="painel-card form-admin" data-para="imagens">
+          <div class="rotulo-campo">Sequência de imagens<span class="ajuda">Escolha várias de uma vez. Escreva uma descrição curta em cada uma.</span></div>
+          <div id="galeria" class="galeria-admin"></div>
+          <label class="btn-admin" style="align-self: flex-start">+ Adicionar imagens<input type="file" id="arq-galeria" accept="image/jpeg,image/png,image/webp" multiple hidden /></label>
+        </div>
+
+        <label>Pergunta para levar (opcional)<span class="ajuda">Fecha o texto, ex.: "Diante de qual porta você está neste momento?"</span><input type="text" name="perguntaFinal" /></label>
+        <div class="rotulo-campo">Fim do texto: convidar para
+          <div class="radios">
+            <label><input type="radio" name="proximoPasso" value="questionario" checked /> Por onde começar?</label>
+            <label><input type="radio" name="proximoPasso" value="codigo-arcana" /> Código Arcana</label>
+            <label><input type="radio" name="proximoPasso" value="whatsapp" /> Falar com Anna</label>
+            <label><input type="radio" name="proximoPasso" value="newsletter" /> Receber por e-mail</label>
+          </div>
+        </div>
+      </div>
+
+      <aside class="lateral-post">
+        <div class="painel-card form-admin">
+          <label>Categoria<select name="categoria" id="sel-categoria"></select></label>
+          <div id="nova-categoria" class="form-admin" hidden>
+            <label>Nome da nova categoria<input type="text" name="novaCategoria" placeholder="Ex.: Resenha" /></label>
+            <div class="rotulo-campo">Tipo de página
+              <div class="radios">
+                <label><input type="radio" name="novoTipo" value="texto" checked /> Texto</label>
+                <label><input type="radio" name="novoTipo" value="nota" /> Nota</label>
+                <label><input type="radio" name="novoTipo" value="imagens" /> Imagens</label>
+                <label><input type="radio" name="novoTipo" value="video" /> Vídeo</label>
+              </div>
+            </div>
+          </div>
+          <label>Eixo<select name="eixo" id="sel-eixo"></select></label>
+          <label id="novo-eixo" hidden>Nome do novo eixo<input type="text" name="novoEixo" /></label>
+        </div>
+
+        <div class="painel-card form-admin" data-para="texto imagens video nota">
+          <div class="rotulo-campo">Imagem de capa<span class="ajuda" data-para="nota">Na nota, é opcional.</span></div>
+          <img id="capa-previa" class="capa-previa" alt="" hidden />
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <label class="btn-admin">Escolher imagem<input type="file" id="arq-capa" accept="image/jpeg,image/png,image/webp" hidden /></label>
+            <button type="button" class="btn-admin perigo" id="tirar-capa" hidden>Tirar</button>
+          </div>
+          <label>Descrição da imagem<span class="ajuda">Uma frase, para quem não pode vê-la.</span><input type="text" name="capaAlt" /></label>
+        </div>
+
+        <div class="painel-card form-admin">
+          <div class="rotulo-campo">Palavras
+            <div class="etiquetas" id="etiquetas"></div>
+            <input type="text" id="nova-palavra" list="lista-palavras" placeholder="Digite e aperte Enter" />
+            <datalist id="lista-palavras"></datalist>
+          </div>
+          <div class="rotulo-campo">Mitos e personagens<div class="lista-checks" id="personagens"></div></div>
+        </div>
+
+        <div class="painel-card form-admin">
+          <label>Data de publicação<span class="ajuda">Uma data futura agenda o texto: ele entra no site nesse dia.</span><input type="datetime-local" name="data" /></label>
+        </div>
+      </aside>
+    </div>
+
+    <div class="barra-acoes">
+      <p class="aviso-admin" id="st" role="status" aria-live="polite"></p>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" class="btn-admin perigo" data-acao="excluir" hidden>Excluir</button>
+        <button type="button" class="btn-admin" data-acao="despublicar" hidden>Despublicar</button>
+        <button type="button" class="btn-admin" data-acao="rascunho">Salvar rascunho</button>
+        <button type="button" class="btn-admin principal" data-acao="publicar">Publicar</button>
+      </div>
+    </div>
+  </form>
+</Admin>
+
+<script>
+  import {aviso, consulta, enviarImagem, esc, exigirLogin, mutar, novaChave, novoId, slugificar, urlImagem} from '../../scripts/admin/api'
+  import {cartaoBloco, htmlParaPt, ptParaHtml} from '../../scripts/admin/pt'
+
+  await exigirLogin()
+  const f = document.getElementById('f-post') as HTMLFormElement
+  const st = document.getElementById('st')
+  const editor = document.getElementById('editor')!
+  const campo = (n: string) => f.elements.namedItem(n) as HTMLInputElement
+  const LEGADO: Record<string, string> = {ensaio: 'categoria-ensaio', nota: 'categoria-nota', visual: 'categoria-visual', video: 'categoria-video'}
+
+  const params = new URLSearchParams(location.search)
+  const id = params.get('id') || novoId()
+  const carregando = Promise.all([
+    consulta(`*[_type == "categoria" && !(_id in path("drafts.**"))] | order(nome asc){_id, nome, tipo}`),
+    consulta(`*[_type == "eixo" && !(_id in path("drafts.**"))] | order(ordem asc, nome asc){_id, nome}`),
+    consulta(`*[_type == "palavraChave" && !(_id in path("drafts.**"))] | order(nome asc){_id, nome}`),
+    consulta(`*[_type == "personagem" && !(_id in path("drafts.**"))] | order(nome asc){_id, nome}`),
+    consulta(`*[_id in [$id, "drafts." + $id]]`, {id}),
+  ])
+  let dadosCarregados: any[]
+  try { dadosCarregados = await carregando }
+  catch (err: any) { aviso(st, 'Não foi possível carregar: ' + err.message, 'erro'); throw err }
+  const [categorias, eixos, palavras, personagens, pares]: any[] = dadosCarregados
+  let publicado = pares.find((d: any) => d._id === id) || null
+  let rascunho = pares.find((d: any) => d._id === `drafts.${id}`) || null
+  const original: any = rascunho || publicado || {_type: 'conteudo', proximoPasso: 'questionario', categoria: params.get('categoria') ? {_type: 'reference', _ref: params.get('categoria')} : undefined}
+
+  // ---- Preenche o formulário ----
+  const opcoes = (lista: any[], valor?: string, novo = '') =>
+    `<option value="">Escolha…</option>${lista.map((c) => `<option value="${esc(c._id)}" ${c._id === valor ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}<option value="__novo">${novo}</option>`
+  const selCat = document.getElementById('sel-categoria') as HTMLSelectElement
+  const selEixo = document.getElementById('sel-eixo') as HTMLSelectElement
+  selCat.innerHTML = opcoes(categorias, original.categoria?._ref || LEGADO[original.formato] || (original.titulo ? '' : 'categoria-ensaio'), '+ Nova categoria…')
+  selEixo.innerHTML = opcoes(eixos, original.eixoRef?._ref || (original.eixo ? `eixo-${original.eixo}` : ''), '+ Novo eixo…')
+  campo('titulo').value = original.titulo || ''
+  campo('resumo').value = original.resumo || ''
+  campo('perguntaFinal').value = original.perguntaFinal || ''
+  ;(f.querySelector(`[name=proximoPasso][value="${original.proximoPasso || 'questionario'}"]`) as HTMLInputElement | null)?.click()
+  campo('videoUrl').value = original.video?.url || ''
+  campo('videoLegenda').value = original.video?.legenda || ''
+  campo('capaAlt').value = original.capa?.alt || ''
+  editor.innerHTML = ptParaHtml(original.corpo)
+  const local = (iso: string) => { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16) }
+  campo('data').value = local(original.dataPublicacao || new Date().toISOString())
+
+  let capa: any = original.capa?.asset ? {...original.capa} : null
+  const capaPrevia = document.getElementById('capa-previa') as HTMLImageElement
+  const mostrarCapa = (url?: string) => { capaPrevia.hidden = !url; if (url) capaPrevia.src = url; document.getElementById('tirar-capa')!.hidden = !url }
+  mostrarCapa(capa ? urlImagem(capa.asset._ref, 700) : undefined)
+
+  let galeria: any[] = (original.galeria?.imagens || []).map((i: any) => ({...i}))
+  function desenharGaleria() {
+    document.getElementById('galeria')!.innerHTML = galeria.map((g, i) => `<figure><img src="${g._url || urlImagem(g.asset?._ref, 300)}" alt=""><input type="text" data-alt="${i}" value="${esc(g.alt || '')}" placeholder="Descrição"><button type="button" data-tirar="${i}">✕</button></figure>`).join('')
+  }
+  desenharGaleria()
+
+  type Palavra = {_id?: string; nome: string}
+  let escolhidas: Palavra[] = (original.palavrasChave || []).map((r: any) => palavras.find((p: any) => p._id === r._ref)).filter(Boolean)
+  document.getElementById('lista-palavras')!.innerHTML = palavras.map((p: any) => `<option value="${esc(p.nome)}">`).join('')
+  function desenharPalavras() {
+    document.getElementById('etiquetas')!.innerHTML = escolhidas.map((p, i) => `<span class="etiqueta">${esc(p.nome)}${p._id ? '' : ' <small>(nova)</small>'}<button type="button" data-tirar-palavra="${i}" aria-label="Tirar ${esc(p.nome)}">✕</button></span>`).join('')
+  }
+  desenharPalavras()
+  const marcados = new Set((original.personagens || []).map((r: any) => r._ref))
+  document.getElementById('personagens')!.innerHTML = personagens.map((p: any) => `<label><input type="checkbox" value="${esc(p._id)}" ${marcados.has(p._id) ? 'checked' : ''}> ${esc(p.nome)}</label>`).join('') || '<span class="ajuda">Nenhum cadastrado.</span>'
+
+  // ---- Campos que mudam com o tipo da categoria ----
+  const tipoAtual = () => selCat.value === '__novo' ? (f.querySelector('[name=novoTipo]:checked') as HTMLInputElement).value : categorias.find((c: any) => c._id === selCat.value)?.tipo || 'texto'
+  function ajustarTipo() {
+    const t = tipoAtual()
+    f.querySelectorAll<HTMLElement>('[data-para]').forEach((el) => (el.hidden = !el.dataset.para!.split(' ').includes(t)))
+    document.getElementById('nova-categoria')!.hidden = selCat.value !== '__novo'
+    document.getElementById('novo-eixo')!.hidden = selEixo.value !== '__novo'
+  }
+  selCat.addEventListener('change', ajustarTipo); selEixo.addEventListener('change', ajustarTipo)
+  f.querySelectorAll('[name=novoTipo]').forEach((r) => r.addEventListener('change', ajustarTipo))
+  ajustarTipo()
+
+  // ---- Situação ----
+  function atualizarSituacao() {
+    const s = document.getElementById('situacao')!
+    const futuro = publicado && new Date(publicado.dataPublicacao) > new Date()
+    s.className = `selo-status ${!publicado ? 'rascunho' : futuro ? 'agendado' : 'publicado'}`
+    s.textContent = !publicado ? 'Rascunho' : futuro ? 'Agendado' : rascunho ? 'Publicado · alterações não publicadas' : 'Publicado'
+    document.getElementById('cabecalho')!.textContent = campo('titulo').value ? 'Editar conteúdo' : 'Novo conteúdo'
+    f.querySelector<HTMLElement>('[data-acao=despublicar]')!.hidden = !publicado
+    f.querySelector<HTMLElement>('[data-acao=excluir]')!.hidden = !publicado && !rascunho
+    const ver = document.getElementById('ver-site') as HTMLAnchorElement
+    ver.hidden = !publicado || futuro
+    ver.href = `/conteudos/${publicado?.slug?.current || slugificar(publicado?.titulo || '')}`
+  }
+  atualizarSituacao()
+
+  // ---- Editor de texto ----
+  let sujo = false
+  f.addEventListener('input', () => (sujo = true))
+  editor.addEventListener('input', () => (sujo = true))
+  addEventListener('beforeunload', (e) => { if (sujo) e.preventDefault() })
+  const inserir = (html: string) => { editor.focus(); document.execCommand('insertHTML', false, html + '<p><br></p>'); sujo = true }
+  document.querySelector('.ferramentas')!.addEventListener('mousedown', (e) => e.preventDefault())
+  document.querySelector('.ferramentas')!.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cmd]'); if (!b) return
+    const cmd = b.dataset.cmd!
+    if (cmd === 'link') {
+      const url = prompt('Endereço do link (comece com https://)')
+      if (url) document.execCommand('createLink', false, url.trim())
+    } else if (cmd === 'imagem') (document.getElementById('arq-texto') as HTMLInputElement).click()
+    else if (cmd === 'video') {
+      const url = prompt('Cole o link do vídeo (YouTube, Vimeo ou Instagram)')
+      if (url) inserir(cartaoBloco({_type: 'video', _key: novaChave(), url: url.trim()}))
+    } else if (cmd === 'formatBlock') document.execCommand('formatBlock', false, b.dataset.valor)
+    else document.execCommand(cmd)
+    sujo = true
+  })
+  editor.addEventListener('click', (e) => {
+    const r = (e.target as HTMLElement).closest('.remover-bloco')
+    if (r && confirm('Remover este bloco do texto?')) { r.closest('figure')?.remove(); sujo = true }
+  })
+  document.getElementById('arq-texto')!.addEventListener('change', async (e) => {
+    const inp = e.target as HTMLInputElement, arq = inp.files?.[0]; inp.value = ''
+    if (!arq) return
+    const alt = prompt('Descreva a imagem em uma frase (para quem não pode vê-la):') || ''
+    aviso(st, 'Enviando imagem…')
+    try {
+      const {id: ref} = await enviarImagem(arq)
+      inserir(cartaoBloco({_type: 'imagemComAlt', _key: novaChave(), asset: {_type: 'reference', _ref: ref}, alt}))
+      aviso(st, '')
+    } catch (err: any) { aviso(st, err.message, 'erro') }
+  })
+
+  // ---- Capa, galeria, palavras ----
+  document.getElementById('arq-capa')!.addEventListener('change', async (e) => {
+    const inp = e.target as HTMLInputElement, arq = inp.files?.[0]; inp.value = ''
+    if (!arq) return
+    aviso(st, 'Enviando imagem…')
+    try {
+      const {id: ref, url} = await enviarImagem(arq)
+      capa = {_type: 'imagemComAlt', asset: {_type: 'reference', _ref: ref}}
+      mostrarCapa(url + '?w=700'); sujo = true; aviso(st, '')
+    } catch (err: any) { aviso(st, err.message, 'erro') }
+  })
+  document.getElementById('tirar-capa')!.addEventListener('click', () => { capa = null; mostrarCapa(); sujo = true })
+  document.getElementById('arq-galeria')!.addEventListener('change', async (e) => {
+    const inp = e.target as HTMLInputElement, arqs = [...(inp.files || [])]; inp.value = ''
+    for (const [i, arq] of arqs.entries()) {
+      aviso(st, `Enviando imagem ${i + 1} de ${arqs.length}…`)
+      try {
+        const {id: ref, url} = await enviarImagem(arq)
+        galeria.push({_type: 'imagemComAlt', _key: novaChave(), asset: {_type: 'reference', _ref: ref}, alt: '', _url: url + '?w=300'})
+        desenharGaleria(); sujo = true
+      } catch (err: any) { aviso(st, err.message, 'erro'); return }
+    }
+    aviso(st, '')
+  })
+  document.getElementById('galeria')!.addEventListener('input', (e) => {
+    const i = (e.target as HTMLElement).dataset.alt; if (i !== undefined) galeria[Number(i)].alt = (e.target as HTMLInputElement).value
+  })
+  document.getElementById('galeria')!.addEventListener('click', (e) => {
+    const i = (e.target as HTMLElement).dataset.tirar; if (i !== undefined) { galeria.splice(Number(i), 1); desenharGaleria(); sujo = true }
+  })
+  const novaPalavra = document.getElementById('nova-palavra') as HTMLInputElement
+  novaPalavra.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ',') return
+    e.preventDefault()
+    const nome = novaPalavra.value.trim().replace(/,$/, '')
+    if (!nome) return
+    if (!escolhidas.some((p) => p.nome.toLowerCase() === nome.toLowerCase())) {
+      escolhidas.push(palavras.find((p: any) => p.nome.toLowerCase() === nome.toLowerCase()) || {nome})
+      desenharPalavras(); sujo = true
+    }
+    novaPalavra.value = ''
+  })
+  document.getElementById('etiquetas')!.addEventListener('click', (e) => {
+    const i = (e.target as HTMLElement).closest<HTMLElement>('[data-tirar-palavra]')?.dataset.tirarPalavra
+    if (i !== undefined) { escolhidas.splice(Number(i), 1); desenharPalavras(); sujo = true }
+  })
+
+  // ---- Monta o documento e grava ----
+  const ref = (r: string, chave?: string) => ({_type: 'reference', _ref: r, ...(chave ? {_key: chave} : {})})
+  function montar(publicando: boolean) {
+    const extras: any[] = []
+    let categoria = selCat.value
+    if (categoria === '__novo') {
+      const nome = campo('novaCategoria').value.trim()
+      if (!nome) throw new Error('Dê um nome para a nova categoria.')
+      categoria = `categoria-${slugificar(nome)}`
+      extras.push({createIfNotExists: {_id: categoria, _type: 'categoria', nome, tipo: tipoAtual(), slug: {_type: 'slug', current: slugificar(nome)}}})
+    }
+    let eixo = selEixo.value
+    if (eixo === '__novo') {
+      const nome = campo('novoEixo').value.trim()
+      if (!nome) throw new Error('Dê um nome para o novo eixo.')
+      eixo = `eixo-${slugificar(nome)}`
+      extras.push({createIfNotExists: {_id: eixo, _type: 'eixo', nome, ordem: 10, slug: {_type: 'slug', current: slugificar(nome)}}})
+    }
+    const palavrasRefs = escolhidas.map((p) => {
+      if (p._id) return ref(p._id, p._id.slice(-12))
+      const pid = `palavra-${slugificar(p.nome)}`
+      extras.push({createIfNotExists: {_id: pid, _type: 'palavraChave', nome: p.nome, slug: {_type: 'slug', current: slugificar(p.nome)}}})
+      return ref(pid, pid.slice(-12))
+    })
+    const titulo = campo('titulo').value.trim()
+    const tipo = tipoAtual()
+    const dados = new FormData(f)
+    const {_rev, _createdAt, _updatedAt, ...base} = original
+    const doc: any = {
+      ...base, _type: 'conteudo', titulo, resumo: campo('resumo').value.trim(),
+      categoria: categoria ? ref(categoria) : undefined, eixoRef: eixo ? ref(eixo) : undefined,
+      palavrasChave: palavrasRefs,
+      personagens: [...document.querySelectorAll<HTMLInputElement>('#personagens input:checked')].map((c) => ref(c.value, c.value.slice(-12))),
+      capa: capa ? {...capa, _type: 'imagemComAlt', alt: campo('capaAlt').value.trim()} : undefined,
+      corpo: htmlParaPt(editor),
+      video: campo('videoUrl').value.trim() ? {_type: 'video', url: campo('videoUrl').value.trim(), legenda: campo('videoLegenda').value.trim() || undefined} : undefined,
+      galeria: galeria.length ? {_type: 'galeria', imagens: galeria.map(({_url, ...g}) => g)} : undefined,
+      perguntaFinal: campo('perguntaFinal').value.trim() || undefined,
+      proximoPasso: dados.get('proximoPasso') || 'questionario',
+      dataPublicacao: campo('data').value ? new Date(campo('data').value).toISOString() : new Date().toISOString(),
+      slug: original.slug?.current ? original.slug : {_type: 'slug', current: slugificar(titulo)},
+    }
+    if (!titulo) throw new Error('Escreva um título.')
+    if (publicando) {
+      if (!doc.resumo) throw new Error('Escreva o resumo.')
+      if (!doc.categoria) throw new Error('Escolha uma categoria.')
+      if (!doc.eixoRef) throw new Error('Escolha um eixo.')
+      if (tipo !== 'nota' && !doc.capa) throw new Error('Escolha uma imagem de capa.')
+      if (doc.capa && !doc.capa.alt) throw new Error('Descreva a imagem de capa em uma frase.')
+      if (tipo === 'video' && !doc.video) throw new Error('Cole o link do vídeo.')
+    }
+    for (const k of Object.keys(doc)) if (doc[k] === undefined) delete doc[k]
+    return {doc, extras}
+  }
+
+  async function executar(acao: string) {
+    const botoes = f.querySelectorAll<HTMLButtonElement>('.barra-acoes button')
+    try {
+      if (acao === 'excluir') {
+        if (!confirm('Excluir este conteúdo de vez? Ele sai do site e não pode ser recuperado.')) return
+        botoes.forEach((b) => (b.disabled = true)); aviso(st, 'Excluindo…')
+        await mutar([{delete: {id}}, {delete: {id: `drafts.${id}`}}])
+        sujo = false; location.href = '/admin/conteudos'; return
+      }
+      const {doc, extras} = montar(acao === 'publicar')
+      botoes.forEach((b) => (b.disabled = true))
+      if (acao === 'rascunho') {
+        aviso(st, 'Salvando…')
+        await mutar([...extras, {createOrReplace: {...doc, _id: `drafts.${id}`}}])
+        rascunho = {...doc, _id: `drafts.${id}`}
+        aviso(st, 'Rascunho salvo. Ainda não está no site.', 'ok')
+      } else if (acao === 'publicar') {
+        aviso(st, 'Publicando…')
+        await mutar([...extras, {createOrReplace: {...doc, _id: id}}, {delete: {id: `drafts.${id}`}}])
+        publicado = {...doc, _id: id}; rascunho = null
+        const futuro = new Date(doc.dataPublicacao) > new Date()
+        aviso(st, futuro ? `Agendado para ${new Date(doc.dataPublicacao).toLocaleString('pt-BR')}.` : 'Publicado. O site se atualiza em cerca de 1 minuto.', 'ok')
+      } else if (acao === 'despublicar') {
+        if (!confirm('Tirar este conteúdo do site? Ele continua aqui como rascunho.')) return
+        aviso(st, 'Tirando do site…')
+        await mutar([...extras, {createOrReplace: {...doc, _id: `drafts.${id}`}}, {delete: {id}}])
+        publicado = null; rascunho = {...doc, _id: `drafts.${id}`}
+        aviso(st, 'Saiu do site. Continua salvo como rascunho.', 'ok')
+      }
+      sujo = false
+      if (!params.get('id')) history.replaceState(null, '', `?id=${encodeURIComponent(id)}`)
+      atualizarSituacao()
+    } catch (err: any) {
+      aviso(st, err.message, 'erro')
+    } finally {
+      botoes.forEach((b) => (b.disabled = false))
+    }
+  }
+  f.querySelector('.barra-acoes')!.addEventListener('click', (e) => {
+    const acao = (e.target as HTMLElement).closest<HTMLElement>('[data-acao]')?.dataset.acao
+    if (acao) executar(acao)
+  })
+</script>

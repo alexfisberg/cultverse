@@ -11,9 +11,11 @@
     "run_worker_first": ["/api/*"]
   },
   "observability": { "enabled": true },
+  // Contas do admin do site (e-mail e senha)
+  "kv_namespaces": [{ "binding": "USUARIOS", "id": "928edbad40264ba49426a6d2b08d5a4f" }],
   // 09:05 UTC (06:05 em São Paulo): publica posts agendados · 11:00 UTC (08:00): envia novidades por e-mail
   "triggers": { "crons": ["5 9 * * *", "0 11 * * *"] },
-  // Segredos (Settings > Variables and Secrets): BREVO_API_KEY, DEPLOY_HOOK_URL.
+  // Segredos (Settings > Variables and Secrets): SANITY_TOKEN, SESSAO_SEGREDO, ADMIN_CODIGO, BREVO_API_KEY, DEPLOY_HOOK_URL.
   // Variáveis: BREVO_LISTAS, EMAIL_CONTATO, EMAIL_REMETENTE, SITE_URL, NEWSLETTER_AUTOMATICA ("sim" liga o envio).
   "keep_vars": true
 }

@@ -1,0 +1,28 @@
+---
+import Admin from '../../layouts/Admin.astro'
+---
+<Admin titulo="Minha conta" atual="/admin/conta">
+  <h1>Minha conta</h1>
+  <p class="sub">Entrou como <strong data-email>…</strong></p>
+  <form id="f-senha" class="form-admin painel-card" style="max-width: 460px">
+    <h2>Trocar senha</h2>
+    <label>Senha atual<input type="password" name="atual" autocomplete="current-password" required /></label>
+    <label>Nova senha<span class="ajuda">Pelo menos 8 caracteres.</span><input type="password" name="nova" autocomplete="new-password" minlength="8" required /></label>
+    <label>Repita a nova senha<input type="password" name="repete" autocomplete="new-password" minlength="8" required /></label>
+    <div><button class="btn-admin principal" type="submit">Salvar nova senha</button></div>
+    <p class="aviso-admin" role="status" aria-live="polite"></p>
+  </form>
+</Admin>
+<script>
+  import {api, aviso, exigirLogin} from '../../scripts/admin/api'
+  const eu = await exigirLogin()
+  document.querySelector('[data-email]')!.textContent = eu.email
+  const f = document.getElementById('f-senha') as HTMLFormElement
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const st = f.querySelector('.aviso-admin'), d = Object.fromEntries(new FormData(f)) as Record<string, string>
+    if (d.nova !== d.repete) return aviso(st, 'As duas senhas novas não são iguais.', 'erro')
+    try { await api('senha', {atual: d.atual, nova: d.nova}); f.reset(); aviso(st, 'Senha trocada.', 'ok') }
+    catch (err: any) { aviso(st, err.message, 'erro') }
+  })
+</script>

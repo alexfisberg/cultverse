@@ -61,10 +61,8 @@ import Novidades from '../components/Novidades.astro'
   </div>
 </footer>
 <script>
-  // Modo de edição: aparece só para quem está logado no painel neste navegador
-  let token: string | null = null
-  try { token = JSON.parse(localStorage.getItem('__studio_auth_token_9l6j8whf') || 'null')?.token || null } catch {}
-  if (token || new URLSearchParams(location.search).has('editar')) import('../scripts/editor').then((m) => m.iniciar(token))
+  // Modo de edição: aparece só para quem entrou no admin do site (marcador cv_logado)
+  if (document.cookie.includes('cv_logado=1') || new URLSearchParams(location.search).has('editar')) import('../scripts/editor').then((m) => m.iniciar())
 </script>
 <script>
   const b = document.querySelector('.menu-botao'), m = document.getElementById('menu')

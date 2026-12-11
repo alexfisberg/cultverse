@@ -1,0 +1,54 @@
+---
+import Admin from '../layouts/Admin.astro'
+---
+<Admin titulo="Entrar" semMenu>
+  <div class="entrar-caixa painel-card">
+    <img src="/img/logo.png" alt="cultVERSE" class="marca-grande" width="110" height="72" />
+    <form id="f-entrar" class="form-admin" hidden>
+      <h1 style="font-size: 32px; text-align: center">Entrar no admin</h1>
+      <label>E-mail<input type="email" name="email" autocomplete="username" required /></label>
+      <label>Senha<input type="password" name="senha" autocomplete="current-password" required /></label>
+      <button class="btn-admin principal" type="submit">Entrar</button>
+      <p class="aviso-admin" role="status" aria-live="polite"></p>
+      <p class="ajuda" style="text-align: center; font-size: 13px; color: var(--muted)">Esqueceu a senha? Peça a quem administra o site para criar uma nova em Equipe.</p>
+    </form>
+    <form id="f-primeiro" class="form-admin" hidden>
+      <h1 style="font-size: 30px; text-align: center">Primeiro acesso</h1>
+      <p class="sub" style="text-align: center; margin: 0">Crie a conta de quem administra o site. Depois, em Equipe, você cria as contas das outras pessoas.</p>
+      <label>Código de configuração<span class="ajuda">O valor de ADMIN_CODIGO, definido na Cloudflare.</span><input type="password" name="codigo" required /></label>
+      <label>Seu nome<input type="text" name="nome" autocomplete="name" required /></label>
+      <label>E-mail<input type="email" name="email" autocomplete="username" required /></label>
+      <label>Senha<span class="ajuda">Pelo menos 8 caracteres.</span><input type="password" name="senha" autocomplete="new-password" minlength="8" required /></label>
+      <button class="btn-admin principal" type="submit">Criar conta e entrar</button>
+      <p class="aviso-admin" role="status" aria-live="polite"></p>
+    </form>
+    <p id="carregando" class="aviso-admin" style="text-align: center">Carregando…</p>
+  </div>
+</Admin>
+<script>
+  import {api, aviso} from '../scripts/admin/api'
+  const volta = new URLSearchParams(location.search).get('volta')
+  const destino = volta && volta.startsWith('/') && !volta.startsWith('//') ? volta : '/admin'
+  const entrar = document.getElementById('f-entrar') as HTMLFormElement
+  const primeiro = document.getElementById('f-primeiro') as HTMLFormElement
+  try {
+    const e = await api('estado')
+    if (e.usuario) location.replace(destino)
+    else (e.temUsuarios ? entrar : primeiro).hidden = false
+  } catch (err: any) {
+    aviso(document.getElementById('carregando'), err.message, 'erro')
+  }
+  document.getElementById('carregando')?.remove()
+  for (const [form, rota] of [[entrar, 'entrar'], [primeiro, 'primeiro-acesso']] as const) {
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault()
+      const st = form.querySelector('.aviso-admin')
+      if (!form.checkValidity()) return aviso(st, 'Preencha todos os campos.', 'erro')
+      aviso(st, 'Entrando…')
+      try {
+        await api(rota, Object.fromEntries(new FormData(form)))
+        location.replace(destino)
+      } catch (err: any) { aviso(st, err.message, 'erro') }
+    })
+  }
+</script>

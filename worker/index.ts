@@ -4,6 +4,7 @@ import {type Env, json} from './util'
 import {inscrever} from './inscrever'
 import {contato} from './contato'
 import {enviarNovidades} from './novidades'
+import {admin} from './admin'
 
 const ROTAS: Record<string, (r: Request, e: Env) => Promise<Response>> = {'/api/inscrever': inscrever, '/api/contato': contato}
 
@@ -12,6 +13,7 @@ export default {
     const {pathname} = new URL(request.url)
     const rota = ROTAS[pathname]
     if (rota) return request.method === 'POST' ? rota(request, env) : json({ok: false}, 405)
+    if (pathname.startsWith('/api/admin/')) return admin(request, env)
     return env.ASSETS.fetch(request)
   },
 

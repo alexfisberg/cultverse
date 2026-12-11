@@ -1,0 +1,50 @@
+---
+import Admin from '../../layouts/Admin.astro'
+---
+<Admin titulo="Equipe" atual="/admin/equipe">
+  <h1>Equipe</h1>
+  <p class="sub">Quem pode entrar no admin. "Edita" escreve e publica; "Administra" também cuida da equipe.</p>
+  <table class="tabela-admin" style="margin-bottom: 32px">
+    <thead><tr><th>Nome</th><th>E-mail</th><th>Acesso</th><th></th></tr></thead>
+    <tbody id="lista"><tr><td colspan="4">Carregando…</td></tr></tbody>
+  </table>
+  <form id="f-pessoa" class="form-admin painel-card" style="max-width: 560px">
+    <h2>Adicionar pessoa</h2>
+    <p class="ajuda" style="margin: 0; color: var(--muted); font-size: 14px">Crie uma senha provisória e passe para a pessoa; ela troca em Minha conta. Para criar uma senha nova para alguém, cadastre de novo o mesmo e-mail.</p>
+    <label>Nome<input type="text" name="nome" required /></label>
+    <label>E-mail<input type="email" name="email" required /></label>
+    <label>Senha provisória<span class="ajuda">Pelo menos 8 caracteres.</span><input type="text" name="senha" minlength="8" required autocomplete="off" /></label>
+    <div class="rotulo-campo">Acesso
+      <div class="radios"><label><input type="radio" name="papel" value="editora" checked /> Edita</label><label><input type="radio" name="papel" value="admin" /> Administra</label></div>
+    </div>
+    <div><button class="btn-admin principal" type="submit">Salvar</button></div>
+    <p class="aviso-admin" role="status" aria-live="polite"></p>
+  </form>
+</Admin>
+<script>
+  import {api, aviso, esc, exigirLogin} from '../../scripts/admin/api'
+  const eu = await exigirLogin()
+  if (eu.papel !== 'admin') location.replace('/admin')
+  const lista = document.getElementById('lista')!
+  async function carregar() {
+    const {equipe} = await api('equipe')
+    lista.innerHTML = equipe.map((p: any) => `<tr><td>${esc(p.nome)}</td><td>${esc(p.email)}</td><td>${p.papel === 'admin' ? 'Administra' : 'Edita'}</td>
+      <td style="text-align: right">${p.email === eu.email ? '<span class="selo-status">você</span>' : `<button class="btn-admin perigo" data-remover="${esc(p.email)}">Remover</button>`}</td></tr>`).join('')
+  }
+  lista.addEventListener('click', async (e) => {
+    const email = (e.target as HTMLElement).closest<HTMLElement>('[data-remover]')?.dataset.remover
+    if (!email || !confirm(`Remover o acesso de ${email}?`)) return
+    await api('equipe/remover', {email}); carregar()
+  })
+  const f = document.getElementById('f-pessoa') as HTMLFormElement
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const st = f.querySelector('.aviso-admin')
+    try {
+      const r = await api('equipe', Object.fromEntries(new FormData(f)))
+      aviso(st, r.atualizado ? 'Conta atualizada com a nova senha.' : 'Pessoa adicionada. Passe o e-mail e a senha provisória para ela.', 'ok')
+      f.reset(); carregar()
+    } catch (err: any) { aviso(st, err.message, 'erro') }
+  })
+  carregar()
+</script>

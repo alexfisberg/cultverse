@@ -7,7 +7,7 @@ const corta = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 
 export async function contato(request: Request, env: Env): Promise<Response> {
   if (!mesmaOrigem(request)) return json({ok: false}, 403)
-  const d = await lerJson(request)
+  const d = await lerJson(request, 10_000)
   if (!d) return json({ok: false, erro: 'formato'}, 400)
   if (d.site) return json({ok: true})
   const nome = corta(d.nome, 120), mensagem = corta(d.mensagem, 5000), assunto = corta(d.assunto, 60) || 'Contato'

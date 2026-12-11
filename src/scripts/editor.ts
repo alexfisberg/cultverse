@@ -1,23 +1,21 @@
 // Modo de edição do site.
-// Aparece para quem está logado no painel (/admin) neste navegador. Permite editar, na própria
-// página, os textos marcados e as imagens da Página inicial, e publica direto na Sanity.
-// A publicação dispara o webhook, e o site se atualiza em cerca de 1 minuto.
-import {createClient, type SanityClient} from '@sanity/client'
-
-const PROJETO = '9l6j8whf'
-const DATASET = 'production'
+// Aparece para quem entrou no admin do site (/entrar). Permite editar, na própria página,
+// os textos marcados e as imagens da Página inicial. Grava pela API do site (/api/admin),
+// que publica na Sanity; o webhook reconstrói o site em cerca de 1 minuto.
+import {api, enviarImagem} from './admin/api'
 
 type Alteracao =
   | {tipo: 'texto'; chave: string; valor: string}
   | {tipo: 'campo'; doc: string; caminho: string; valor: string}
   | {tipo: 'imagem'; doc: string; caminho: string; arquivo: File; alt: string}
 
-let client: SanityClient
 let ativo = false
 const originais = new WeakMap<HTMLElement, string>()
 const imagensNovas = new Map<HTMLImageElement, File>()
 
-export function iniciar(token: string | null) {
+export async function iniciar() {
+  let logado = false
+  try { logado = !!(await api('estado')).usuario } catch {}
   injetarEstilos()
   const barra = document.createElement('div')
   barra.className = 'cv-editor-barra'
@@ -25,17 +23,19 @@ export function iniciar(token: string | null) {
   barra.setAttribute('aria-label', 'Modo de edição')
   document.body.appendChild(barra)
 
-  if (!token) {
-    barra.innerHTML = `<span>Para editar o site, entre no painel primeiro.</span><a class="cv-ed-btn cv-ed-principal" href="/admin">Entrar no painel</a>`
+  if (!logado) {
+    document.cookie = 'cv_logado=; Path=/; Max-Age=0'
+    if (!new URLSearchParams(location.search).has('editar')) return barra.remove()
+    const volta = encodeURIComponent(location.pathname + '?editar')
+    barra.innerHTML = `<span>Para editar o site, entre no admin primeiro.</span><a class="cv-ed-btn cv-ed-principal" href="/entrar?volta=${volta}">Entrar</a>`
     return
   }
-  client = createClient({projectId: PROJETO, dataset: DATASET, apiVersion: '2026-11-01', token, useCdn: false, perspective: 'raw', timeout: 30000})
 
   const editaveis = elementosEditaveis()
   const docId = document.body.dataset.documento
   const linkPainel = docId
-    ? `<a class="cv-ed-btn" href="/admin#/intent/edit/id=${encodeURIComponent(docId)};type=conteudo">Abrir este conteúdo no painel</a>`
-    : `<a class="cv-ed-btn" href="/admin">Abrir o painel</a>`
+    ? `<a class="cv-ed-btn" href="/admin/conteudo?id=${encodeURIComponent(docId)}">Editar este conteúdo</a><a class="cv-ed-btn" href="/admin">Admin</a>`
+    : `<a class="cv-ed-btn" href="/admin">Admin</a>`
 
   barra.innerHTML = editaveis.length
     ? `<button type="button" class="cv-ed-btn cv-ed-principal" data-acao="editar">✎ Editar esta página</button>${linkPainel}`
@@ -164,39 +164,35 @@ async function publicar(barra: HTMLElement) {
     const enviadas = new Map<Alteracao, string>()
     for (const a of lista) {
       if (a.tipo !== 'imagem') continue
-      const asset = await client.assets.upload('image', a.arquivo, {filename: a.arquivo.name})
-      enviadas.set(a, asset._id)
+      enviadas.set(a, (await enviarImagem(a.arquivo)).id)
     }
     // Se houver rascunho aberto no painel, aplica nele também (senão o rascunho desfaria a edição)
     const docs = [...new Set(lista.map((a) => (a.tipo === 'texto' ? 'textosSite' : a.doc)))]
-    const rascunhos: string[] = await client.fetch('*[_id in $ids]._id', {ids: docs.map((d) => `drafts.${d}`)})
+    const rascunhos: string[] = (await api('consulta', {query: '*[_id in $ids]._id', params: {ids: docs.map((d) => `drafts.${d}`)}})).resultado || []
     const alvos = (d: string) => [d, ...rascunhos.filter((r) => r === `drafts.${d}`)]
 
-    const tx = client.transaction()
-    for (const d of docs) tx.createIfNotExists({_id: d, _type: d})
+    const mutacoes: any[] = docs.map((d) => ({createIfNotExists: {_id: d, _type: d}}))
     for (const a of lista) {
       if (a.tipo === 'texto') {
         const k = chaveItem(a.chave)
         for (const id of alvos('textosSite')) {
-          tx.patch(id, (p) => p.setIfMissing({itens: []}).unset([`itens[_key=="${k}"]`]).append('itens', [{_key: k, _type: 'texto', chave: a.chave, valor: a.valor}]))
+          mutacoes.push({patch: {id, setIfMissing: {itens: []}, unset: [`itens[_key=="${k}"]`]}})
+          mutacoes.push({patch: {id, insert: {after: 'itens[-1]', items: [{_key: k, _type: 'texto', chave: a.chave, valor: a.valor}]}}})
         }
       } else if (a.tipo === 'campo') {
-        for (const id of alvos(a.doc)) tx.patch(id, (p) => p.set({[a.caminho]: a.valor}))
+        for (const id of alvos(a.doc)) mutacoes.push({patch: {id, set: {[a.caminho]: a.valor}}})
       } else {
         const valor = {_type: 'imagemComAlt', asset: {_type: 'reference', _ref: enviadas.get(a)}, alt: a.alt || 'Imagem'}
-        for (const id of alvos(a.doc)) tx.patch(id, (p) => p.set({[a.caminho]: valor}))
+        for (const id of alvos(a.doc)) mutacoes.push({patch: {id, set: {[a.caminho]: valor}}})
       }
     }
-    await tx.commit({visibility: 'sync'})
+    await api('mutar', {mutations: mutacoes})
     imagensNovas.clear()
     for (const el of elementosEditaveis()) originais.set(el, textoDe(el))
     barra.innerHTML = `<span class="cv-ed-status"><strong>Publicado.</strong> O site se atualiza em cerca de 1 minuto.</span><button type="button" class="cv-ed-btn" data-acao="sair">Sair do modo de edição</button>`
   } catch (e: any) {
     console.error('[editor]', e)
-    const status = e?.statusCode || e?.response?.statusCode
-    const msg = status === 401 || status === 403
-      ? 'Sua sessão do painel expirou. <a href="/admin">Entre no painel</a> de novo e volte aqui. Suas alterações continuam na página.'
-      : 'Não foi possível publicar agora. Confira a internet e tente de novo.'
+    const msg = 'Não foi possível publicar: ' + (e?.message || 'confira a internet e tente de novo.')
     contar(barra)
     aviso(barra, msg)
   }

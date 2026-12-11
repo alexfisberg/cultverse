@@ -10,13 +10,14 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://cultverse.alexfisberg.workers.dev',
   output: 'static',
   trailingSlash: 'ignore',
+  vite: {build: {target: 'es2022'}},
   integrations: [
     sanity({
       projectId,
       dataset: 'production',
       useCdn: false,
       // Painel da Anna em /admin (modo hash: funciona em hospedagem estática)
-      studioBasePath: '/admin',
+      studioBasePath: '/studio',
     }),
     react(),
   ],
